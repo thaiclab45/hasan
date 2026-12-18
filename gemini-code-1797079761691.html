@@ -1,0 +1,3151 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#070510">
+<title>ROYAL NEON 777 • Arcade Edition v8.0</title>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700;800&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-dark: #06040f;
+    --bg-card: #110d24;
+    --bg-panel: #181333;
+    --neon-pink: #ff007f;
+    --neon-purple: #9d00ff;
+    --neon-cyan: #00f3ff;
+    --neon-gold: #ffd700;
+    --neon-green: #00ff88;
+    --neon-red: #ff3355;
+    --text-main: #f4f2ff;
+    --text-muted: #9890b8;
+    --border-glow: rgba(0, 243, 255, 0.28);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Kanit', sans-serif; -webkit-tap-highlight-color: transparent; }
+  body {
+    background: radial-gradient(circle at top, #170e36 0%, var(--bg-dark) 75%);
+    color: var(--text-main);
+    min-height: 100vh;
+    padding-bottom: 88px;
+    overflow-x: hidden;
+  }
+  .font-cyber { font-family: 'Orbitron', sans-serif; letter-spacing: 1px; }
+
+  /* Confetti Canvas */
+  #confettiCanvas {
+    position: fixed; inset: 0; pointer-events: none; z-index: 300;
+    width: 100%; height: 100%;
+  }
+
+  /* Toast Notification */
+  .toast-container {
+    position: fixed; top: 68px; right: 14px; z-index: 260;
+    display: flex; flex-direction: column; gap: 8px; max-width: 340px; pointer-events: none;
+  }
+  .toast-item {
+    background: rgba(17, 13, 36, 0.96);
+    border: 1px solid var(--neon-cyan);
+    border-left: 4px solid var(--neon-cyan);
+    color: #fff;
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-size: 0.84rem;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+    animation: slideInToast 0.25s ease-out;
+    pointer-events: auto;
+  }
+  .toast-item.success { border-color: var(--neon-green); border-left-color: var(--neon-green); }
+  .toast-item.warn { border-color: var(--neon-gold); border-left-color: var(--neon-gold); }
+  .toast-item.error { border-color: var(--neon-red); border-left-color: var(--neon-red); }
+  @keyframes slideInToast { from { transform: translateX(30px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+  /* Simulation Top Banner */
+  .sim-banner {
+    background: linear-gradient(90deg, #ff007f22, #00f3ff22, #ff007f22);
+    border-bottom: 1px solid rgba(255, 215, 0, 0.35);
+    color: var(--neon-gold);
+    font-size: 0.78rem;
+    text-align: center;
+    padding: 6px 10px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .btn-install-mini {
+    background: rgba(0, 243, 255, 0.15);
+    border: 1px solid var(--neon-cyan);
+    color: var(--neon-cyan);
+    padding: 2px 10px;
+    border-radius: 99px;
+    font-size: 0.72rem;
+    cursor: pointer;
+    font-weight: 600;
+  }
+
+  /* Header */
+  header {
+    background: rgba(11, 8, 26, 0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border-glow);
+    padding: 12px 16px;
+    position: sticky;
+    top: 0;
+    z-index: 90;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 900;
+    font-size: 1.12rem;
+    background: linear-gradient(90deg, var(--neon-gold), var(--neon-pink), var(--neon-cyan));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .header-right { display: flex; align-items: center; gap: 8px; }
+  .wallet-pill {
+    background: linear-gradient(135deg, #1d1642, #0d0a1f);
+    border: 1px solid var(--neon-gold);
+    border-radius: 99px;
+    padding: 5px 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 0 12px rgba(255, 215, 0, 0.25);
+  }
+  .wallet-amount { color: var(--neon-gold); font-weight: 700; font-size: 0.92rem; }
+  .btn-topup-quick {
+    background: linear-gradient(90deg, var(--neon-cyan), #0099ff);
+    color: #031f11;
+    border: none;
+    border-radius: 50%;
+    width: 22px;
+    height: 22px;
+    font-weight: 800;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .sound-btn {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-glow);
+    color: var(--neon-cyan);
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 1rem;
+  }
+
+  /* Container */
+  .container { max-width: 980px; margin: 0 auto; padding: 14px; }
+
+  /* Live Winner Ticker */
+  .live-ticker-wrap {
+    background: rgba(15, 11, 36, 0.85);
+    border: 1px solid rgba(0, 255, 136, 0.3);
+    border-radius: 10px;
+    padding: 6px 12px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    overflow: hidden;
+    font-size: 0.78rem;
+  }
+  .live-badge {
+    background: var(--neon-red);
+    color: #fff;
+    font-weight: 800;
+    font-size: 0.68rem;
+    padding: 2px 8px;
+    border-radius: 6px;
+    white-space: nowrap;
+    animation: pulseGlow 1.2s infinite;
+  }
+  .ticker-text {
+    color: var(--neon-green);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Cards & Panels */
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-glow);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 14px;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+  }
+  .card-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--neon-cyan);
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  /* Auth Screen */
+  .auth-box { max-width: 430px; margin: 24px auto; text-align: center; }
+  .auth-tabs { display: flex; background: #090617; border-radius: 12px; padding: 4px; margin-bottom: 16px; }
+  .auth-tab {
+    flex: 1; padding: 9px; border: none; background: transparent; color: var(--text-muted);
+    font-weight: 600; border-radius: 9px; cursor: pointer;
+  }
+  .auth-tab.active { background: linear-gradient(90deg, var(--neon-purple), var(--neon-pink)); color: #fff; }
+  .input-group { text-align: left; margin-bottom: 12px; }
+  .input-group label { display: block; font-size: 0.82rem; color: var(--text-muted); margin-bottom: 4px; }
+  .input-control {
+    width: 100%; padding: 11px 14px; border-radius: 10px; border: 1px solid #2e2659;
+    background: #090617; color: #fff; font-size: 0.92rem; outline: none;
+  }
+  .input-control:focus { border-color: var(--neon-cyan); box-shadow: 0 0 10px rgba(0,243,255,0.25); }
+  .input-control[readonly] { background: #0d0a1f; color: var(--neon-gold); font-weight: 700; cursor: not-allowed; }
+
+  /* Buttons */
+  .btn {
+    width: 100%; padding: 12px; border: none; border-radius: 12px; font-weight: 700;
+    font-size: 0.98rem; cursor: pointer; transition: transform 0.12s, box-shadow 0.2s;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-primary {
+    background: linear-gradient(90deg, var(--neon-pink), var(--neon-purple));
+    color: #fff; box-shadow: 0 4px 18px rgba(255, 0, 127, 0.4);
+  }
+  .btn-cyan {
+    background: linear-gradient(90deg, #00c6ff, var(--neon-cyan));
+    color: #041524; box-shadow: 0 4px 15px rgba(0, 243, 255, 0.35);
+  }
+  .btn-gold {
+    background: linear-gradient(90deg, #ffae00, var(--neon-gold));
+    color: #241700; box-shadow: 0 4px 15px rgba(255, 215, 0, 0.35);
+  }
+  .btn-green {
+    background: linear-gradient(90deg, #00c853, var(--neon-green));
+    color: #032210; box-shadow: 0 4px 15px rgba(0, 255, 136, 0.35);
+  }
+  .btn-outline {
+    background: transparent; border: 1px solid var(--border-glow); color: var(--text-main);
+  }
+
+  /* Jackpot Ticker */
+  .jackpot-bar {
+    background: linear-gradient(135deg, #2b0927, #150b33, #2b1d05);
+    border: 1px solid var(--neon-gold);
+    border-radius: 14px;
+    padding: 10px 14px;
+    text-align: center;
+    margin-bottom: 12px;
+  }
+  .jackpot-label { font-size: 0.75rem; color: var(--neon-gold); letter-spacing: 2px; font-weight: 700; }
+  .jackpot-value {
+    font-size: 1.65rem; font-weight: 900; color: #fff;
+    text-shadow: 0 0 14px var(--neon-gold), 0 0 28px var(--neon-pink);
+  }
+
+  /* Active Hero Banner Strip */
+  .hero-strip {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    background: linear-gradient(135deg, #21144a, #100b26);
+    border: 1px solid var(--neon-pink);
+    border-radius: 14px; padding: 10px 14px; margin-bottom: 12px;
+    box-shadow: 0 0 18px rgba(255, 0, 127, 0.25);
+  }
+  .hero-avatar-ring {
+    width: 54px; height: 54px; border-radius: 50%; flex-shrink: 0;
+    background: radial-gradient(circle, rgba(255,0,127,0.35), #090617);
+    border: 2px solid var(--neon-gold);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2rem; box-shadow: 0 0 12px rgba(255, 215, 0, 0.4);
+  }
+
+  /* VIP Progress & Quick Action Strip */
+  .vip-strip {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    background: var(--bg-panel); padding: 10px 14px; border-radius: 12px; margin-bottom: 12px;
+    border: 1px solid rgba(255,215,0,0.2); flex-wrap: wrap;
+  }
+  .progress-wrap { flex: 1; min-width: 170px; }
+  .progress-bar { height: 7px; background: #090617; border-radius: 99px; overflow: hidden; margin-top: 5px; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--neon-cyan), var(--neon-gold)); width: 35%; transition: width 0.4s; }
+
+  /* Win/Loss Rate Control Bar */
+  .rate-control-bar {
+    background: linear-gradient(135deg, #161036, #0d0821);
+    border: 1px solid rgba(0, 243, 255, 0.35);
+    border-radius: 12px;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+  }
+  .rate-btn-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-top: 8px;
+  }
+  @media(max-width: 600px) { .rate-btn-grid { grid-template-columns: repeat(2, 1fr); } }
+  .rate-btn {
+    padding: 7px 6px;
+    border-radius: 9px;
+    border: 1px solid #2e255e;
+    background: #090617;
+    color: var(--text-muted);
+    font-size: 0.76rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .rate-btn.active {
+    background: linear-gradient(90deg, var(--neon-cyan), #0099ff);
+    color: #03101f;
+    border-color: var(--neon-cyan);
+    box-shadow: 0 0 12px rgba(0, 243, 255, 0.35);
+  }
+
+  /* Nav Pills */
+  .top-nav {
+    display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px;
+    scrollbar-width: none;
+  }
+  .top-nav::-webkit-scrollbar { display: none; }
+  .nav-chip {
+    white-space: nowrap; padding: 8px 14px; border-radius: 99px; border: 1px solid var(--border-glow);
+    background: var(--bg-card); color: var(--text-muted); font-size: 0.84rem; font-weight: 600; cursor: pointer;
+  }
+  .nav-chip.active {
+    background: linear-gradient(90deg, var(--neon-cyan), #0099ff);
+    color: #030a18; border-color: transparent;
+  }
+
+  /* Arcade Quick Banner in Lobby */
+  .arcade-promo-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+  }
+  @media(max-width: 640px) { .arcade-promo-grid { grid-template-columns: 1fr; } }
+  .arcade-mini-card {
+    background: linear-gradient(135deg, #1d1244, #0b071e);
+    border: 1px solid rgba(0, 243, 255, 0.4);
+    border-radius: 14px; padding: 12px; cursor: pointer;
+    display: flex; align-items: center; gap: 10px; transition: 0.2s;
+  }
+  .arcade-mini-card:hover {
+    border-color: var(--neon-gold); transform: translateY(-2px);
+    box-shadow: 0 0 18px rgba(255, 215, 0, 0.25);
+  }
+
+  /* Character Cards Grid */
+  .char-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  @media(max-width: 600px) { .char-grid { grid-template-columns: 1fr; } }
+  .char-card {
+    background: linear-gradient(145deg, #1b143b, #0c081f);
+    border: 1px solid #2e255e;
+    border-radius: 16px;
+    padding: 14px;
+    position: relative;
+    transition: 0.2s;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .char-card.equipped {
+    border: 2px solid var(--neon-gold);
+    box-shadow: 0 0 22px rgba(255, 215, 0, 0.3);
+  }
+  .char-rarity {
+    position: absolute; top: 12px; right: 12px;
+    font-size: 0.68rem; font-weight: 800; padding: 2px 8px; border-radius: 6px;
+  }
+  .rarity-SSR { background: linear-gradient(90deg, #ff8800, #ff0055); color: #fff; }
+  .rarity-UR { background: linear-gradient(90deg, #9d00ff, #00f3ff); color: #fff; }
+  .rarity-SR { background: rgba(0, 255, 136, 0.2); color: var(--neon-green); }
+
+  .char-art-box {
+    width: 74px; height: 74px; border-radius: 16px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2.8rem; margin-bottom: 10px;
+    border: 1px solid rgba(255,255,255,0.15);
+  }
+  .skill-tag {
+    background: rgba(0, 243, 255, 0.12);
+    border: 1px solid rgba(0, 243, 255, 0.35);
+    color: var(--neon-cyan);
+    font-size: 0.76rem;
+    padding: 6px 10px;
+    border-radius: 10px;
+    margin: 8px 0 12px 0;
+  }
+
+  /* Providers Grid (16 Providers) */
+  .provider-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; }
+  @media(max-width: 720px) { .provider-grid { grid-template-columns: repeat(2, 1fr); } }
+  .provider-card {
+    background: linear-gradient(145deg, #1b153b, #0e0a21);
+    border: 1px solid rgba(157, 0, 255, 0.35);
+    border-radius: 14px;
+    padding: 12px 8px;
+    text-align: center;
+    cursor: pointer;
+    transition: 0.2s;
+    position: relative;
+  }
+  .provider-card:hover, .provider-card.selected-prov {
+    border-color: var(--neon-cyan);
+    box-shadow: 0 0 14px rgba(0, 243, 255, 0.28);
+    transform: translateY(-2px);
+  }
+  .provider-badge { font-size: 0.66rem; background: #ff007f33; color: #ff66b2; padding: 2px 8px; border-radius: 99px; }
+  .new-prov-tag {
+    position: absolute; top: 6px; right: 6px; font-size: 0.6rem; font-weight: 800;
+    background: linear-gradient(90deg, #00ff88, #00c6ff); color: #031510; padding: 1px 6px; border-radius: 5px;
+  }
+
+  /* Games Grid */
+  .search-bar { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+  .game-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  @media(max-width: 720px) { .game-grid { grid-template-columns: repeat(2, 1fr); } }
+  .game-card {
+    background: var(--bg-panel); border: 1px solid #2a2252; border-radius: 14px;
+    padding: 10px; text-align: center; cursor: pointer; position: relative; transition: 0.2s;
+  }
+  .game-card:hover { border-color: var(--neon-gold); box-shadow: 0 0 15px rgba(255,215,0,0.2); }
+  .game-icon {
+    font-size: 2.3rem; height: 64px; display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle, rgba(255,0,127,0.2), transparent); border-radius: 10px; margin-bottom: 6px;
+  }
+  .rtp-tag {
+    position: absolute; top: 8px; right: 8px; font-size: 0.65rem; font-weight: 700;
+    background: rgba(0, 255, 136, 0.18); color: var(--neon-green); padding: 1px 6px; border-radius: 6px;
+  }
+  .hot-tag {
+    position: absolute; top: 8px; left: 8px; font-size: 0.65rem; font-weight: 700;
+    background: linear-gradient(90deg, #ff3355, #ff8800); color: #fff; padding: 1px 6px; border-radius: 6px;
+  }
+  .fav-star {
+    position: absolute; bottom: 8px; right: 8px; font-size: 1rem; z-index: 5;
+    background: rgba(0,0,0,0.5); border-radius: 50%; width: 26px; height: 26px;
+    display: flex; align-items: center; justify-content: center; border: none; cursor: pointer;
+  }
+
+  /* SLOT MACHINE ARENA */
+  .slot-machine {
+    background: linear-gradient(180deg, #1b1042 0%, #0b071c 100%);
+    border: 2px solid var(--neon-gold);
+    border-radius: 20px;
+    padding: 14px;
+    box-shadow: 0 0 30px rgba(157, 0, 255, 0.35);
+    position: relative;
+  }
+  .slot-header {
+    display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 6px;
+  }
+  .fever-badge {
+    background: linear-gradient(90deg, #ff3300, #ff9900);
+    color: #fff; font-weight: 800; font-size: 0.72rem;
+    padding: 3px 10px; border-radius: 99px;
+    animation: pulseGlow 0.9s infinite;
+  }
+
+  /* In-Slot Character Companion Bar */
+  .slot-hero-companion {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    background: linear-gradient(90deg, rgba(157, 0, 255, 0.25), rgba(0, 243, 255, 0.15));
+    border: 1px solid var(--neon-cyan);
+    border-radius: 12px; padding: 8px 12px; margin-bottom: 10px;
+  }
+  .hero-speech { font-size: 0.78rem; color: #fff; font-style: italic; }
+  .skill-gauge-wrap { width: 110px; text-align: right; flex-shrink: 0; }
+  .skill-gauge { height: 6px; background: #070412; border-radius: 99px; overflow: hidden; margin-top: 3px; }
+  .skill-gauge-fill { height: 100%; background: linear-gradient(90deg, var(--neon-pink), var(--neon-gold)); width: 0%; transition: width 0.3s; }
+
+  .freespin-banner {
+    background: linear-gradient(90deg, #ff007f, #ff8800, #ff007f);
+    color: #fff; text-align: center; padding: 6px; border-radius: 10px;
+    font-weight: 800; font-size: 0.85rem; margin-bottom: 10px;
+    animation: pulseGlow 1.5s infinite;
+  }
+  @keyframes pulseGlow { 0%,100% { opacity: 1; } 50% { opacity: 0.75; } }
+
+  /* 5x3 Reels */
+  .reels-frame {
+    background: #05030d;
+    border: 2px solid var(--neon-cyan);
+    border-radius: 14px;
+    padding: 8px;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+    margin-bottom: 10px;
+    box-shadow: inset 0 0 20px rgba(0, 243, 255, 0.25);
+  }
+  .reel-col { display: flex; flex-direction: column; gap: 6px; }
+  .symbol-cell {
+    background: linear-gradient(180deg, #171233, #0d0a1f);
+    border: 1px solid #292154;
+    border-radius: 10px;
+    height: 62px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    user-select: none;
+    transition: transform 0.15s, border-color 0.2s, box-shadow 0.2s;
+  }
+  .symbol-cell.spinning {
+    animation: blurSpin 0.12s infinite linear;
+    filter: blur(1.5px);
+  }
+  @keyframes blurSpin {
+    0% { transform: translateY(-4px); }
+    50% { transform: translateY(4px); }
+    100% { transform: translateY(-4px); }
+  }
+  .symbol-cell.win-cell {
+    border-color: var(--neon-gold);
+    background: radial-gradient(circle, rgba(255,215,0,0.35), #171233);
+    box-shadow: 0 0 15px var(--neon-gold);
+    transform: scale(1.06);
+    z-index: 2;
+  }
+
+  .slot-status-bar {
+    display: flex; justify-content: space-between; align-items: center;
+    background: #090617; padding: 8px 12px; border-radius: 10px; font-size: 0.78rem; margin-bottom: 10px;
+  }
+  .win-display {
+    text-align: center; background: rgba(255,215,0,0.08); border: 1px dashed rgba(255,215,0,0.4);
+    border-radius: 12px; padding: 8px; margin-bottom: 12px;
+  }
+  .win-amount-big { font-size: 1.5rem; font-weight: 800; color: var(--neon-green); }
+
+  /* Controls */
+  .controls-row {
+    display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: 8px; align-items: center; margin-bottom: 10px;
+  }
+  .bet-adjust {
+    display: flex; align-items: center; justify-content: space-between;
+    background: #090617; border: 1px solid #2d2559; border-radius: 12px; padding: 6px 10px;
+  }
+  .bet-btn {
+    background: #231c4a; color: #fff; border: none; width: 30px; height: 30px;
+    border-radius: 8px; font-weight: 800; font-size: 1.1rem; cursor: pointer;
+  }
+  .btn-spin {
+    background: radial-gradient(circle at top, #ff3399, #b8005c);
+    border: 2px solid var(--neon-gold);
+    color: #fff;
+    height: 58px;
+    border-radius: 16px;
+    font-size: 1.25rem;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 0 22px rgba(255, 0, 127, 0.6);
+  }
+  .btn-spin:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .feature-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .feat-btn {
+    padding: 8px 4px; border-radius: 10px; border: 1px solid var(--border-glow);
+    background: var(--bg-panel); color: var(--text-main); font-size: 0.74rem; font-weight: 600; cursor: pointer;
+  }
+  .feat-btn.active { background: var(--neon-cyan); color: #03101f; border-color: var(--neon-cyan); }
+  .feat-buy { background: linear-gradient(90deg, #ff8800, #ff0055); border: none; color: #fff; }
+
+  /* ARCADE MINI-GAMES (NEW v8.0) */
+  .arcade-subtabs {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px;
+  }
+  .arcade-tab-btn {
+    padding: 10px 8px; border-radius: 12px; border: 1px solid var(--border-glow);
+    background: var(--bg-panel); color: var(--text-muted); font-weight: 700; font-size: 0.86rem; cursor: pointer;
+  }
+  .arcade-tab-btn.active {
+    background: linear-gradient(90deg, var(--neon-pink), var(--neon-purple));
+    color: #fff; border-color: var(--neon-gold);
+    box-shadow: 0 0 16px rgba(255, 0, 127, 0.35);
+  }
+
+  /* Crash Game */
+  .crash-stage {
+    position: relative; background: #05030d; border: 2px solid var(--neon-cyan);
+    border-radius: 16px; overflow: hidden; height: 230px; margin-bottom: 12px;
+  }
+  #crashCanvas { width: 100%; height: 100%; display: block; }
+  .crash-mult-overlay {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    text-align: center; pointer-events: none;
+  }
+  .crash-mult-num {
+    font-size: 2.6rem; font-weight: 900; text-shadow: 0 0 20px rgba(0, 243, 255, 0.6);
+  }
+
+  /* Mines Game */
+  .mines-grid {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px;
+    max-width: 360px; margin: 12px auto;
+  }
+  .mine-tile {
+    aspect-ratio: 1; border-radius: 12px; border: 1px solid #352b69;
+    background: linear-gradient(145deg, #1d1642, #0d0921);
+    font-size: 1.5rem; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    transition: transform 0.12s, border-color 0.2s, background 0.2s;
+  }
+  .mine-tile:hover:not(:disabled) { border-color: var(--neon-cyan); transform: scale(1.04); }
+  .mine-tile.safe {
+    background: radial-gradient(circle, rgba(0,255,136,0.28), #0d1f18);
+    border-color: var(--neon-green); box-shadow: 0 0 12px rgba(0,255,136,0.35);
+  }
+  .mine-tile.bomb {
+    background: radial-gradient(circle, rgba(255,51,85,0.4), #260711);
+    border-color: var(--neon-red); box-shadow: 0 0 14px rgba(255,51,85,0.5);
+  }
+
+  /* Dice Game */
+  .dice-arena {
+    display: flex; justify-content: center; align-items: center; gap: 18px;
+    background: #060412; border: 2px solid var(--neon-purple); border-radius: 16px;
+    padding: 20px; margin: 12px 0;
+  }
+  .dice-box {
+    width: 72px; height: 72px; border-radius: 16px;
+    background: linear-gradient(145deg, #21164a, #0e0924);
+    border: 2px solid var(--neon-gold);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2.3rem; font-weight: 900; color: #fff;
+    box-shadow: 0 0 18px rgba(255, 215, 0, 0.35);
+  }
+  .dice-box.rolling { animation: blurSpin 0.1s infinite linear; }
+
+  /* LUCKY WHEEL */
+  .wheel-container {
+    position: relative; width: 250px; height: 250px; margin: 16px auto;
+  }
+  .wheel-disc {
+    width: 100%; height: 100%; border-radius: 50%;
+    border: 5px solid var(--neon-gold);
+    box-shadow: 0 0 28px rgba(255, 215, 0, 0.5);
+    background: conic-gradient(
+      #ff007f 0deg 45deg,
+      #1a143b 45deg 90deg,
+      #00c6ff 90deg 135deg,
+      #1a143b 135deg 180deg,
+      #ffd700 180deg 225deg,
+      #1a143b 225deg 270deg,
+      #00ff88 270deg 315deg,
+      #9d00ff 315deg 360deg
+    );
+    transition: transform 4s cubic-bezier(0.17, 0.67, 0.12, 0.99);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .wheel-center {
+    width: 58px; height: 58px; border-radius: 50%;
+    background: #090617; border: 3px solid var(--neon-gold);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; color: var(--neon-gold); font-size: 0.85rem; z-index: 3;
+  }
+  .wheel-pointer {
+    position: absolute; top: -14px; left: 50%; transform: translateX(-50%);
+    font-size: 1.8rem; color: var(--neon-gold); z-index: 5; filter: drop-shadow(0 2px 6px #000);
+  }
+
+  /* Quick Amounts & Tables */
+  .quick-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 10px 0; }
+  .q-btn {
+    padding: 8px 4px; border-radius: 8px; border: 1px solid var(--border-glow);
+    background: #0c081f; color: var(--neon-cyan); font-weight: 600; cursor: pointer;
+  }
+  .q-btn:hover, .q-btn.active { background: var(--neon-cyan); color: #000; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+  th, td { padding: 9px 6px; text-align: left; border-bottom: 1px solid #221b45; }
+  th { color: var(--text-muted); font-weight: 500; }
+
+  /* Bottom Bar */
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: rgba(10, 7, 24, 0.96);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border-glow);
+    display: flex; justify-content: space-around; padding: 8px 4px; z-index: 95;
+  }
+  .b-item {
+    background: none; border: none; color: var(--text-muted); font-size: 0.68rem;
+    display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer;
+  }
+  .b-item.active { color: var(--neon-cyan); font-weight: 700; }
+  .b-icon { font-size: 1.2rem; }
+
+  /* Modals */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(3, 2, 10, 0.85);
+    display: none; align-items: center; justify-content: center; z-index: 200; padding: 16px;
+  }
+  .modal-backdrop.show { display: flex; }
+  .modal-card {
+    background: var(--bg-card); border: 1px solid var(--neon-cyan); border-radius: 18px;
+    max-width: 440px; width: 100%; padding: 20px; position: relative;
+    box-shadow: 0 0 35px rgba(0, 243, 255, 0.3);
+    animation: popIn 0.2s ease-out;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+  @keyframes popIn { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+  .mega-win-card {
+    background: radial-gradient(circle, #3d0c35, #120724);
+    border: 3px solid var(--neon-gold); text-align: center;
+    box-shadow: 0 0 50px var(--neon-gold);
+  }
+  .hidden { display: none !important; }
+  .badge-sim { background: #ffd70022; color: var(--neon-gold); padding: 2px 8px; border-radius: 6px; font-size: 0.72rem; }
+  .text-green { color: var(--neon-green); }
+  .text-red { color: var(--neon-red); }
+  .text-gold { color: var(--neon-gold); }
+  .text-cyan { color: var(--neon-cyan); }
+
+  /* Admin Specific Styles */
+  .admin-pending-item {
+    background: #0a071c;
+    border: 1px solid rgba(255, 215, 0, 0.35);
+    border-radius: 12px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="confettiCanvas"></canvas>
+<div class="toast-container" id="toastContainer"></div>
+
+<div class="sim-banner">
+  <span>🛡️ ระบบจำลองเพื่อความบันเทิงและการศึกษาเท่านั้น (Simulation Mode) — ตัวเลขทั้งหมดเป็นข้อมูลสมมติ ไม่มีการใช้เงินจริง</span>
+  <button class="btn-install-mini" onclick="openModal('installModal')">📲 ติดตั้งลงหน้าจอหลัก</button>
+  <button class="btn-install-mini" style="border-color:var(--neon-gold); color:var(--neon-gold);" onclick="openAdminGate()">🛡️ Admin Panel</button>
+</div>
+
+<header>
+  <div class="brand font-cyber">⚡ ROYAL NEON 777 <span style="font-size:0.65rem; background:#ff007f; color:#fff; padding:1px 6px; border-radius:6px; -webkit-text-fill-color:#fff;">v8.0</span></div>
+  <div class="header-right">
+    <button class="sound-btn" id="soundToggle" onclick="toggleSound()" title="เปิด/ปิดเสียงเอฟเฟกต์">🔊</button>
+    <div class="wallet-pill hidden" id="headerWallet">
+      <span>💰</span>
+      <span class="wallet-amount" id="topBalance">฿0.00</span>
+      <button class="btn-topup-quick" onclick="switchTab('deposit')" title="สร้าง QR สแกนจ่าย">QR</button>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- ================= AUTH VIEW ================= -->
+  <div id="authView" class="auth-box">
+    <div class="card">
+      <div style="font-size:2.6rem; margin-bottom:6px;">🎰</div>
+      <h2 class="font-cyber" style="color:var(--neon-gold); margin-bottom:4px;">ROYAL NEON 777</h2>
+      <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:16px;">v8.0 Arcade Edition • 16 ค่ายสล็อต • 3 มินิเกมอาร์เคด • 8 ฮีโร่ • วงล้อนำโชค</p>
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tabLoginBtn" onclick="toggleAuthMode('login')">เข้าสู่ระบบ</button>
+        <button class="auth-tab" id="tabRegBtn" onclick="toggleAuthMode('register')">สมัครสมาชิกใหม่</button>
+      </div>
+
+      <!-- Login Form -->
+      <div id="loginForm">
+        <div class="input-group">
+          <label>ชื่อผู้ใช้งาน (Username)</label>
+          <input type="text" id="loginUser" class="input-control" placeholder="เช่น VIP_Guest" value="VIP_Guest">
+        </div>
+        <div class="input-group">
+          <label>รหัสผ่าน (Password)</label>
+          <input type="password" id="loginPass" class="input-control" placeholder="••••••••" value="123456">
+        </div>
+        <button class="btn btn-primary" onclick="handleLogin()">เข้าสู่ระบบ</button>
+        <div style="margin:12px 0; font-size:0.8rem; color:var(--text-muted);">— หรือทดลองเล่นด่วน —</div>
+        <button class="btn btn-cyan" onclick="quickGuestLogin()">⚡ เข้าสู่ระบบด่วน (บัญชีทดลอง VIP_Guest)</button>
+      </div>
+
+      <!-- Register Form -->
+      <div id="registerForm" class="hidden">
+        <div class="input-group">
+          <label>ตั้งชื่อผู้ใช้งาน (Username)</label>
+          <input type="text" id="regUser" class="input-control" placeholder="ภาษาอังกฤษหรือตัวเลข">
+        </div>
+        <div class="input-group">
+          <label>เบอร์โทรศัพท์ / บัญชีรับเงิน (จำลอง)</label>
+          <input type="text" id="regPhone" class="input-control" placeholder="08X-XXX-XXXX">
+        </div>
+        <div class="input-group">
+          <label>ตั้งรหัสผ่าน (Password)</label>
+          <input type="password" id="regPass" class="input-control" placeholder="กำหนดรหัสผ่าน">
+        </div>
+        <div class="input-group">
+          <label>ยืนยันรหัสผ่าน (Confirm Password)</label>
+          <input type="password" id="regPass2" class="input-control" placeholder="กรอกรหัสผ่านอีกครั้ง">
+        </div>
+        <p style="font-size:0.78rem; color:var(--neon-cyan); margin-bottom:10px;">
+          * สมัครสมาชิกใหม่เริ่มต้นยอดเงิน ฿0.00 (เลือกแพ็กเกจสร้าง QR สแกนจ่ายและรอ Admin อนุมัติ)
+        </p>
+        <button class="btn btn-gold" onclick="handleRegister()">ยืนยันการสมัครสมาชิก</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MAIN APP VIEW ================= -->
+  <div id="mainView" class="hidden">
+
+    <!-- Live Winner Ticker -->
+    <div class="live-ticker-wrap">
+      <span class="live-badge">🔴 LIVE BIG WINS</span>
+      <div class="ticker-text" id="liveWinnerFeed">🎉 ยินดีด้วย! สมาชิก NeonKing99 ชนะรางวัล ฿4,500.00 จากเกม Mahjong Ways 2 (PG SOFT)</div>
+    </div>
+
+    <!-- Progressive Jackpot Ticker -->
+    <div class="jackpot-bar">
+      <div class="jackpot-label font-cyber">🏆 GRAND NEON PROGRESSIVE JACKPOT (SIM)</div>
+      <div class="jackpot-value font-cyber" id="jackpotDisplay">฿1,284,950.00</div>
+    </div>
+
+    <!-- Active Character Companion Banner -->
+    <div class="hero-strip">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <div class="hero-avatar-ring" id="topHeroIcon">🦊</div>
+        <div>
+          <div style="font-size:0.72rem; color:var(--neon-cyan);">คู่หูประจำตัว (ACTIVE HERO)</div>
+          <div style="font-weight:800; font-size:0.98rem; color:var(--neon-gold);" id="topHeroName">Kitsune Neon (จิ้งจอกเก้าหาง)</div>
+          <div style="font-size:0.75rem; color:var(--neon-green);" id="topHeroBuff">สกิล: เพิ่มโอกาสออก WILD +15%</div>
+        </div>
+      </div>
+      <button class="feat-btn active" style="padding:7px 12px; white-space:nowrap;" onclick="switchTab('heroes')">🎭 เปลี่ยนตัวละคร</button>
+    </div>
+
+    <!-- VIP Level, Cashback & Daily Check-in Strip -->
+    <div class="vip-strip">
+      <div class="progress-wrap">
+        <div style="display:flex; justify-content:space-between; font-size:0.8rem;">
+          <span>👑 ระดับสมาชิก: <strong class="text-gold" id="vipTierText">VIP 1 (BRONZE)</strong></span>
+          <span style="color:var(--text-muted);" id="vipExpText">ยอดหมุนสะสม ฿0 / ฿1,000</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="vipProgressBar"></div></div>
+      </div>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button class="feat-btn active" style="padding:7px 10px;" onclick="claimCashback()" id="cashbackStripBtn">
+          💸 คืนยอดเสีย (<span id="cashbackValTop">฿0.00</span>)
+        </button>
+        <button class="btn-gold" style="padding:7px 12px; border-radius:10px; border:none; font-weight:700; font-size:0.78rem; cursor:pointer;" id="dailyCheckinBtn" onclick="claimDailyBonus()">
+          🎁 สิทธิ์เช็คอิน (Admin)
+        </button>
+      </div>
+    </div>
+
+    <!-- House Edge & RTP Mathematical Control Panel -->
+    <div class="rate-control-bar">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; font-size:0.8rem;">
+        <span>📐 <strong>ระบบคณิตศาสตร์ House Edge (เจ้ามือไม่ขาดทุนระยะยาว):</strong> <span class="text-gold" id="activeRateLabel">RTP 96% (House Edge 4%)</span></span>
+        <span class="badge-sim" style="color:var(--neon-cyan);" id="rateModeBadge">EV ผู้เล่น = -4% / รอบ</span>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:8px;">
+        <div style="font-size:0.76rem; color:var(--neon-green);" id="patternStepInfo">📊 ใช้สูตร Weighted RTP, Inverse Crash & Combinatorial Mines</div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="rate-btn active" id="rateBtn_RTP_96" onclick="setWinRatePreset('RTP_96')">⚖️ RTP 96% (Edge 4%)</button>
+          <button class="rate-btn" id="rateBtn_RTP_94" onclick="setWinRatePreset('RTP_94')">🎰 RTP 94% (Edge 6%)</button>
+          <button class="rate-btn" id="rateBtn_RTP_90" onclick="setWinRatePreset('RTP_90')">🏦 RTP 90% (Edge 10%)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Top Navigation -->
+    <div class="top-nav">
+      <button class="nav-chip active" data-tab="lobby" onclick="switchTab('lobby')">🏠 ล็อบบี้ (16 ค่าย)</button>
+      <button class="nav-chip" data-tab="arcade" onclick="switchTab('arcade')">🎮 มินิเกมอาร์เคด <span style="background:#00ff88; color:#021f10; font-size:0.65rem; padding:1px 5px; border-radius:5px;">HOT</span></button>
+      <button class="nav-chip" data-tab="slot" onclick="switchTab('slot')">🎰 ห้องสล็อต</button>
+      <button class="nav-chip" data-tab="wheel" onclick="switchTab('wheel')">🎡 กงล้อนำโชค</button>
+      <button class="nav-chip" data-tab="heroes" onclick="switchTab('heroes')">🎭 ตัวละคร (8 ฮีโร่)</button>
+      <button class="nav-chip" data-tab="deposit" onclick="switchTab('deposit')">📱 สร้าง QR สแกนจ่าย</button>
+      <button class="nav-chip" data-tab="withdraw" onclick="switchTab('withdraw')">💸 ถอนเงิน</button>
+      <button class="nav-chip" data-tab="promo" onclick="switchTab('promo')">🎁 โบนัส & คืนยอดเสีย</button>
+      <button class="nav-chip" data-tab="account" onclick="switchTab('account')">👤 บัญชี VIP</button>
+    </div>
+
+    <!-- TAB 1: LOBBY -->
+    <div id="tab-lobby" class="tab-section">
+      <!-- Quick Arcade Showcase -->
+      <div class="card" style="border-color: var(--neon-pink);">
+        <div class="card-title">
+          <span>🕹️ มินิเกมอาร์เคดมาใหม่ เล่นมันส์แตกไว (ARCADE ZONE)</span>
+          <span class="badge-sim" style="background:#ff007f33; color:#ff66b2;">NEW v8.0</span>
+        </div>
+        <div class="arcade-promo-grid">
+          <div class="arcade-mini-card" onclick="openArcadeGame('crash')">
+            <div style="font-size:2.2rem;">🚀</div>
+            <div>
+              <div style="font-weight:800; color:var(--neon-cyan);">NEON CRASH</div>
+              <div style="font-size:0.74rem; color:var(--text-muted);">จรวดคูณเงิน กดถอนก่อนระเบิด!</div>
+            </div>
+          </div>
+          <div class="arcade-mini-card" onclick="openArcadeGame('mines')">
+            <div style="font-size:2.2rem;">💣</div>
+            <div>
+              <div style="font-weight:800; color:var(--neon-green);">NEON MINES</div>
+              <div style="font-size:0.74rem; color:var(--text-muted);">เปิดป้ายล่าเพชร หนีระเบิด 5x5</div>
+            </div>
+          </div>
+          <div class="arcade-mini-card" onclick="openArcadeGame('dice')">
+            <div style="font-size:2.2rem;">🎲</div>
+            <div>
+              <div style="font-weight:800; color:var(--neon-gold);">HI-LO DICE</div>
+              <div style="font-size:0.74rem; color:var(--text-muted);">ทายแต้มลูกเต๋า สูง-ต่ำ-7</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>🎮 ค่ายเกมสล็อตชั้นนำระดับโลก (GAME PROVIDERS)</span>
+          <span class="badge-sim">ครบ 16 ค่ายดัง (320 เกม)</span>
+        </div>
+        <div class="provider-grid" id="providerGrid"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span id="gameListHeader">🔥 รายการเกมสล็อตทั้งหมด (ALL GAMES)</span>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <button class="feat-btn" id="favFilterBtn" onclick="toggleFavFilter()">⭐ เกมโปรด (<span id="favCountBadge">0</span>)</button>
+            <span class="badge-sim" id="gameCountBadge">320 เกมพร้อมเล่น</span>
+          </div>
+        </div>
+        <div class="search-bar">
+          <input type="text" id="gameSearchInput" class="input-control" style="flex:1; min-width:180px;" placeholder="🔍 ค้นหาชื่อเกมสล็อต..." oninput="renderGames()">
+          <select id="providerFilter" class="input-control" style="max-width:210px;" onchange="onProviderDropdownChange()">
+            <option value="ALL">ทุกค่ายเกม (16 ค่าย • 320 เกม)</option>
+          </select>
+        </div>
+        <div class="game-grid" id="gameGrid"></div>
+      </div>
+    </div>
+
+    <!-- NEW TAB v8.0: ARCADE MINI-GAMES -->
+    <div id="tab-arcade" class="tab-section hidden">
+      <div class="arcade-subtabs">
+        <button class="arcade-tab-btn active" id="arcBtn_crash" onclick="openArcadeGame('crash')">🚀 NEON CRASH</button>
+        <button class="arcade-tab-btn" id="arcBtn_mines" onclick="openArcadeGame('mines')">💣 NEON MINES</button>
+        <button class="arcade-tab-btn" id="arcBtn_dice" onclick="openArcadeGame('dice')">🎲 HI-LO DICE</button>
+      </div>
+
+      <!-- 1. NEON CRASH -->
+      <div id="arcadePanel_crash" class="card">
+        <div class="card-title">
+          <span>🚀 NEON CRASH • จรวดทะยานฟ้าคูณรางวัล</span>
+          <span class="badge-sim">คูณสูงสุด 50.00x</span>
+        </div>
+        <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:10px;">
+          วางเดิมพันแล้วปล่อยจรวด! ตัวคูณจะพุ่งขึ้นเรื่อยๆ กด <strong>ถอนเงิน (CASH OUT)</strong> ก่อนจรวดจะระเบิด
+        </p>
+        <div class="crash-stage">
+          <canvas id="crashCanvas"></canvas>
+          <div class="crash-mult-overlay">
+            <div class="crash-mult-num font-cyber text-cyan" id="crashMultText">1.00x</div>
+            <div style="font-size:0.82rem; font-weight:700;" id="crashStatusText">พร้อมทะยานสู่ดวงดาว!</div>
+          </div>
+        </div>
+
+        <div class="quick-grid">
+          <button class="q-btn" onclick="setCrashBet(5)">฿5</button>
+          <button class="q-btn active" onclick="setCrashBet(10)">฿10</button>
+          <button class="q-btn" onclick="setCrashBet(25)">฿25</button>
+          <button class="q-btn" onclick="setCrashBet(50)">฿50</button>
+          <button class="q-btn" onclick="setCrashBet(100)">฿100</button>
+        </div>
+
+        <div style="display:flex; gap:10px; align-items:center; margin-top:10px;">
+          <div style="flex:1; background:#090617; padding:10px; border-radius:12px; text-align:center; border:1px solid #2d2559;">
+            <div style="font-size:0.72rem; color:var(--text-muted);">เดิมพันรอบนี้</div>
+            <strong class="text-gold" id="crashBetDisplay">฿10.00</strong>
+          </div>
+          <button class="btn btn-primary" style="flex:2; height:52px;" id="crashActionBtn" onclick="handleCrashAction()">
+            🚀 ปล่อยจรวด (BET ฿10)
+          </button>
+        </div>
+      </div>
+
+      <!-- 2. NEON MINES -->
+      <div id="arcadePanel_mines" class="card hidden">
+        <div class="card-title">
+          <span>💣 NEON MINES • เปิดแผ่นป้ายล่าเพชร 5x5</span>
+          <span class="badge-sim" id="minesMultBadge">ตัวคูณปัจจุบัน: 1.00x</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+          <div style="font-size:0.82rem;">
+            จำนวนระเบิด:
+            <select id="minesBombCount" class="input-control" style="display:inline-block; width:auto; padding:5px 10px;">
+              <option value="3">3 ลูก (เล่นง่าย)</option>
+              <option value="5" selected>5 ลูก (สมดุล)</option>
+              <option value="8">8 ลูก (โหดคูณหนัก)</option>
+            </select>
+          </div>
+          <div style="font-size:0.82rem;">
+            เดิมพัน:
+            <select id="minesBetSelect" class="input-control" style="display:inline-block; width:auto; padding:5px 10px;">
+              <option value="5">฿5</option>
+              <option value="10" selected>฿10</option>
+              <option value="25">฿25</option>
+              <option value="50">฿50</option>
+              <option value="100">฿100</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="mines-grid" id="minesGrid"></div>
+
+        <div style="display:flex; gap:10px; max-width:380px; margin:12px auto 0;">
+          <button class="btn btn-cyan" id="minesStartBtn" onclick="startMinesGame()">💎 เริ่มเกมใหม่</button>
+          <button class="btn btn-green hidden" id="minesCashoutBtn" onclick="cashoutMinesGame()">💰 ถอนเงิน (฿0.00)</button>
+        </div>
+      </div>
+
+      <!-- 3. NEON HI-LO DICE -->
+      <div id="arcadePanel_dice" class="card hidden">
+        <div class="card-title">
+          <span>🎲 NEON HI-LO DICE • ทายผลลูกเต๋า 2 ลูก</span>
+          <span class="badge-sim">จ่ายสูงสุด x4.5!</span>
+        </div>
+        <div class="dice-arena">
+          <div class="dice-box font-cyber" id="diceBox1">🎲</div>
+          <div style="font-size:1.5rem; font-weight:900; color:var(--neon-cyan);">+</div>
+          <div class="dice-box font-cyber" id="diceBox2">🎲</div>
+          <div style="text-align:center; min-width:80px;">
+            <div style="font-size:0.74rem; color:var(--text-muted);">ผลรวม</div>
+            <div class="font-cyber text-gold" style="font-size:2rem; font-weight:900;" id="diceSumText">-</div>
+          </div>
+        </div>
+
+        <div style="text-align:center; font-size:0.85rem; margin-bottom:10px;" id="diceResultMsg">
+          เลือกยอดเดิมพันแล้วกดทายผล สูง / เลข 7 / ต่ำ ได้เลย!
+        </div>
+
+        <div class="quick-grid">
+          <button class="q-btn" onclick="setDiceBet(5)">฿5</button>
+          <button class="q-btn active" onclick="setDiceBet(10)">฿10</button>
+          <button class="q-btn" onclick="setDiceBet(25)">฿25</button>
+          <button class="q-btn" onclick="setDiceBet(50)">฿50</button>
+          <button class="q-btn" onclick="setDiceBet(100)">฿100</button>
+        </div>
+
+        <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-top:10px;">
+          <button class="btn btn-cyan" onclick="rollDice('LOW')">⬇️ ต่ำ (2-6)<br><span style="font-size:0.75rem;">จ่าย x2.1</span></button>
+          <button class="btn btn-gold" onclick="rollDice('SEVEN')">🎯 เลข 7<br><span style="font-size:0.75rem;">จ่าย x4.5</span></button>
+          <button class="btn btn-primary" onclick="rollDice('HIGH')">⬆️ สูง (8-12)<br><span style="font-size:0.75rem;">จ่าย x2.1</span></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: CHARACTERS / HEROES -->
+    <div id="tab-heroes" class="tab-section hidden">
+      <div class="card">
+        <div class="card-title">
+          <span>🎭 เลือกตัวละครคู่หูประจำตัว (CHARACTER ROSTER)</span>
+          <span class="badge-sim">ปลดล็อก & อัปเกรดเลเวลได้</span>
+        </div>
+        <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:14px;">
+          ตัวละครแต่ละตัวมีความสามารถพิเศษ (Passive & Active Skill) ช่วยเสริมการเล่นในห้องสล็อตแบบเรียลไทม์
+        </p>
+        <div class="char-grid" id="characterGrid"></div>
+      </div>
+    </div>
+
+    <!-- TAB 2: SLOT ROOM -->
+    <div id="tab-slot" class="tab-section hidden">
+      <div class="slot-machine">
+        <div class="slot-header">
+          <div>
+            <span class="badge-sim" id="currentProviderBadge">PG SOFT</span>
+            <span class="fever-badge hidden" id="feverComboBadge">🔥 FEVER COMBO x2 (+25%)</span>
+            <h3 style="font-size:1.1rem; color:var(--neon-gold); margin-top:2px;" id="currentGameTitle">Mahjong Ways 2 (SIM)</h3>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button class="feat-btn" onclick="openModal('paytableModal')">📊 ตารางจ่ายรางวัล</button>
+            <button class="feat-btn" onclick="switchTab('lobby')">🔄 เปี่ยนเกม</button>
+          </div>
+        </div>
+
+        <!-- Character Companion In-Game Hud -->
+        <div class="slot-hero-companion">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <div style="font-size:2.2rem;" id="slotHeroAvatar">🦊</div>
+            <div>
+              <div style="font-size:0.78rem; font-weight:700; color:var(--neon-gold);" id="slotHeroTitle">Kitsune Neon (Lv.1)</div>
+              <div class="hero-speech" id="slotHeroSpeech">"พร้อมลุยแล้ว! เดี๋ยวข้าจะเสก WILD ให้นะ!"</div>
+            </div>
+          </div>
+          <div class="skill-gauge-wrap">
+            <div style="font-size:0.68rem; color:var(--neon-cyan);" id="skillChargeText">เกจพลังสกิล: 0%</div>
+            <div class="skill-gauge"><div class="skill-gauge-fill" id="skillGaugeFill"></div></div>
+          </div>
+        </div>
+
+        <div class="freespin-banner" id="freeSpinBanner">
+          🌟 โหมดหมุนฟรี (FREE SPINS) เหลืออีก <span id="fsCount">0</span> รอบ! (คูณรางวัล x2)
+        </div>
+
+        <!-- 5x3 Slot Reels -->
+        <div class="reels-frame" id="reelsContainer"></div>
+
+        <div class="slot-status-bar">
+          <span>20 PAYLINES • <strong style="color:var(--neon-cyan);" id="gameRtpLabel">RTP 96.8%</strong></span>
+          <span>WIN <strong class="text-green" id="statWin">0</strong> / LOSS <strong class="text-red" id="statLoss">0</strong> (<span id="statRate">0.0%</span>)</span>
+        </div>
+
+        <div class="win-display">
+          <div style="font-size:0.78rem; color:var(--text-muted);" id="spinMessage">กดปุ่ม SPIN เพื่อเริ่มเสี่ยงโชค!</div>
+          <div class="win-amount-big" id="lastWinDisplay">฿0.00</div>
+        </div>
+
+        <!-- Bet & Spin Controls -->
+        <div class="controls-row">
+          <div>
+            <div style="font-size:0.72rem; color:var(--text-muted); text-align:center; margin-bottom:3px;">เดิมพัน / รอบ (1-100)</div>
+            <div class="bet-adjust">
+              <button class="bet-btn" onclick="changeBet(-1)">-</button>
+              <strong style="color:var(--neon-gold);" id="betAmountDisplay">฿5.00</strong>
+              <button class="bet-btn" onclick="changeBet(1)">+</button>
+            </div>
+          </div>
+
+          <button class="btn-spin font-cyber" id="spinBtn" onclick="spinSlot()">SPIN</button>
+
+          <div>
+            <div style="font-size:0.72rem; color:var(--text-muted); text-align:center; margin-bottom:3px;">หมุนอัตโนมัติ</div>
+            <button class="feat-btn" style="width:100%; height:42px;" id="autoSpinStatusBtn" onclick="toggleAutoSpin(10)">
+              🔄 AUTO: <span id="autoSpinLeft">ปิดใช้งาน</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Modern Slot Features -->
+        <div class="feature-bar">
+          <button class="feat-btn" id="turboBtn" onclick="toggleTurbo()">⚡ เทอร์โบ: ปิด</button>
+          <button class="feat-btn" onclick="setMaxBet()">🔥 MAX BET (100)</button>
+          <button class="feat-btn" onclick="toggleAutoSpin(25)">🔁 ออโต้ 25 รอบ</button>
+          <button class="feat-btn feat-buy" onclick="buyFreeSpins()">💎 ซื้อฟรีสปิน (<span id="buyFsCost">฿250</span>)</button>
+        </div>
+      </div>
+
+      <!-- Transaction & Spin History -->
+      <div class="card" style="margin-top:14px;">
+        <div class="card-title">
+          <span>📜 ประวัติธุรกรรมและการชนะรางวัล</span>
+          <div>
+            <button class="feat-btn active" onclick="filterHistory('ALL', this)">ทั้งหมด</button>
+            <button class="feat-btn" onclick="filterHistory('TXN', this)">ฝาก/ถอน</button>
+            <button class="feat-btn" onclick="filterHistory('WIN', this)">รางวัลเกม</button>
+          </div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr><th>เวลา</th><th>ประเภท</th><th>รายละเอียด</th><th>จำนวนเงิน</th></tr>
+            </thead>
+            <tbody id="historyTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: LUCKY WHEEL -->
+    <div id="tab-wheel" class="tab-section hidden">
+      <div class="card" style="text-align:center;">
+        <div class="card-title">
+          <span>🎡 กงล้อนำโชค ROYAL LUCKY WHEEL</span>
+          <span class="badge-sim">ลุ้นรับสูงสุด ฿2,000!</span>
+        </div>
+        <p style="font-size:0.82rem; color:var(--text-muted);">
+          ใช้ตั๋วหมุนฟรี (แจกฟรีวันละ 1 ใบ และรับเพิ่ม 1 ใบทุกๆ การหมุนสล็อตครบ 20 รอบ!)
+        </p>
+
+        <div style="margin:10px 0; font-size:0.9rem;">
+          🎟️ ตั๋วกงล้อคงเหลือ: <strong class="text-gold" style="font-size:1.2rem;" id="wheelTicketsDisplay">1 ใบ</strong>
+          <span style="font-size:0.76rem; color:var(--text-muted); display:block;" id="nextTicketProgress">(หมุนสล็อตอีก 20 รอบเพื่อรับตั๋วใบถัดไป)</span>
+        </div>
+
+        <div class="wheel-container">
+          <div class="wheel-pointer">🔻</div>
+          <div class="wheel-disc" id="luckyWheelDisc">
+            <div class="wheel-center">777</div>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin:12px 0; font-size:0.75rem;">
+          <div style="background:#ff007f33; padding:6px; border-radius:8px;">🎁 ฿50</div>
+          <div style="background:#00c6ff33; padding:6px; border-radius:8px;">💎 ฿150</div>
+          <div style="background:#ffd70033; padding:6px; border-radius:8px;">👑 ฿500</div>
+          <div style="background:#00ff8833; padding:6px; border-radius:8px;">🔥 ฿2,000</div>
+        </div>
+
+        <div style="display:flex; gap:8px; max-width:380px; margin:0 auto;">
+          <button class="btn btn-gold" id="spinWheelBtn" onclick="spinLuckyWheel(false)">🎡 หมุนกงล้อ (ใช้ 1 ตั๋ว)</button>
+          <button class="btn btn-cyan" onclick="spinLuckyWheel(true)">💰 ซื้อสิทธิ์หมุน (฿100)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: DEPOSIT (USER QR SCAN ONLY - NO MANUAL INPUT / NO AUTO CREDIT) -->
+    <div id="tab-deposit" class="tab-section hidden">
+      <div class="card">
+        <div class="card-title">
+          <span>📱 สร้าง QR Code สำหรับสแกนจ่าย (User Mode)</span>
+          <span class="badge-sim" style="color:var(--neon-cyan);">รออนุมัติจาก Admin</span>
+        </div>
+        <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:10px;">
+          * ระบบปิดการกรอกยอดอิสระและการเติมเงินอัตโนมัติ กรุณากดเลือกยอดด้านล่างเพื่อสร้าง QR Code สำหรับสแกนจ่ายเท่านั้น
+        </p>
+
+        <div style="background:#0a071c; border:1px solid #2b2359; border-radius:12px; padding:12px; margin-bottom:12px;">
+          <div style="font-size:0.8rem; color:var(--neon-cyan);">บัญชีรับโอนหลัก • ธนาคารกสิกรไทย (KBANK)</div>
+          <div style="font-weight:700; margin:4px 0;">ชื่อบัญชี: นาย เทลรายุทธ</div>
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="font-cyber" style="color:var(--neon-gold); font-size:1.05rem;">789-2-45612-8</span>
+            <button class="feat-btn" onclick="copyText('789-2-45612-8', 'คัดลอกเลขบัญชีแล้ว')">📋 คัดลอก</button>
+          </div>
+        </div>
+
+        <label style="font-size:0.82rem; color:var(--text-muted);">1. กดเลือกจำนวนเงินเพื่อสร้าง QR Code (บาท)</label>
+        <div class="quick-grid" id="userDepositPresetGrid">
+          <button class="q-btn" onclick="setDepositAmount(100, this)">100</button>
+          <button class="q-btn" onclick="setDepositAmount(300, this)">300</button>
+          <button class="q-btn active" onclick="setDepositAmount(500, this)">500</button>
+          <button class="q-btn" onclick="setDepositAmount(1000, this)">1,000</button>
+          <button class="q-btn" onclick="setDepositAmount(5000, this)">5,000</button>
+        </div>
+
+        <div class="input-group">
+          <label>ยอดเงินที่เลือกสำหรับสร้าง QR Code (ล็อกการพิมพ์แก้ไข)</label>
+          <input type="number" id="depositAmountInput" class="input-control" value="500" readonly tabindex="-1">
+        </div>
+
+        <div style="background:#fff; color:#111; border-radius:14px; padding:14px; text-align:center; margin:14px 0;">
+          <div style="background:#113566; color:#fff; font-weight:700; padding:5px; border-radius:8px; font-size:0.85rem; margin-bottom:8px;">
+            THAI QR PAYMENT • สแกนจ่ายตามยอดที่เลือก
+          </div>
+          <svg width="140" height="140" viewBox="0 0 100 100" style="border:2px solid #113566; padding:4px; border-radius:8px;">
+            <rect width="100" height="100" fill="#fff"/>
+            <path d="M10,10 h25 v25 h-25 z M15,15 v15 h15 v-15 z M20,20 h5 v5 h-5 z M65,10 h25 v25 h-25 z M70,15 v15 h15 v-15 z M75,20 h5 v5 h-5 z M10,65 h25 v25 h-25 z M15,70 v15 h15 v-15 z M20,75 h5 v5 h-5 z M45,15 h10 v10 h-10 z M45,35 h10 v20 h-10 z M65,45 h20 v10 h-20 z M45,65 h15 v25 h-15 z M70,70 h20 v20 h-20 z" fill="#111"/>
+          </svg>
+          <div style="font-size:0.85rem; margin-top:6px;">ยอดชำระสำหรับสแกน QR: <strong style="color:#d9006c; font-size:1.15rem;" id="qrAmountText">฿500.00</strong></div>
+          <div style="font-size:0.75rem; color:#555;">ชื่อบัญชี: นาย เทลรายุทธ (พร้อมเพย์)</div>
+        </div>
+
+        <button class="btn btn-cyan" onclick="processDeposit()">📩 สแกนจ่ายแล้ว • ส่งคำขอให้ Admin อนุมัติ</button>
+        <p style="font-size:0.76rem; color:var(--neon-gold); text-align:center; margin-top:8px;">
+          ⚠️ ยอดเงินจะยังไม่เข้าบัญชีอัตโนมัติ จนกว่า Admin จะตรวจสอบสลิปและกดอนุมัติในหน้า Admin Panel
+        </p>
+
+        <!-- User Pending Requests List -->
+        <div id="userPendingDepositBox" class="hidden" style="margin-top:14px; border-top:1px solid #2b2359; padding-top:12px;">
+          <div style="font-size:0.85rem; font-weight:700; color:var(--neon-gold); margin-bottom:8px;">⏳ รายการแจ้งโอนที่รอ Admin อนุมัติ</div>
+          <div id="userPendingDepositList"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: WITHDRAW -->
+    <div id="tab-withdraw" class="tab-section hidden">
+      <div class="card">
+        <div class="card-title">
+          <span>💸 ถอนเงินออกจากกระเป๋า (จำลอง)</span>
+          <span class="text-gold">ถอนได้: <strong id="withdrawableText">฿0.00</strong></span>
+        </div>
+
+        <div class="input-group">
+          <label>เลือกธนาคาร / ช่องทางรับเงิน</label>
+          <select id="withdrawBank" class="input-control">
+            <option>ธนาคารกสิกรไทย (KBANK)</option>
+            <option>ธนาคารไทยพาณิชย์ (SCB)</option>
+            <option>ธนาคารกรุงเทพ (BBL)</option>
+            <option>ธนาคารกรุงไทย (KTB)</option>
+            <option>ธนาคารกรุงศรีอยุธยา (BAY)</option>
+            <option>ธนาคารออมสิน (GSB)</option>
+            <option>ทรูมันนี่ วอลเล็ท (TrueMoney)</option>
+            <option>พร้อมเพย์ (PromptPay)</option>
+          </select>
+        </div>
+
+        <div class="input-group">
+          <label>ชื่อ-นามสกุล เจ้าของบัญชีผู้รับเงิน</label>
+          <input type="text" id="withdrawAccName" class="input-control" placeholder="ระบุชื่อบัญชีจำลอง" value="สมาชิก VIP_Guest">
+        </div>
+
+        <div class="input-group">
+          <label>เลขที่บัญชี / เบอร์พร้อมเพย์ (สมมติ)</label>
+          <input type="text" id="withdrawAccNo" class="input-control" placeholder="เช่น 089-999-9999" value="089-999-9999">
+        </div>
+
+        <div class="input-group">
+          <label style="display:flex; justify-content:space-between;">
+            <span>จำนวนเงินที่ต้องการถอน (บาท)</span>
+            <span style="color:var(--neon-cyan); cursor:pointer;" onclick="fillMaxWithdraw()">[ถอนทั้งหมด]</span>
+          </label>
+          <input type="number" id="withdrawAmountInput" class="input-control" placeholder="ขั้นต่ำ 100 บาท">
+        </div>
+
+        <button class="btn btn-primary" onclick="processWithdraw()">💸 ยืนยันการถอนเงินสด (จำลอง)</button>
+      </div>
+    </div>
+
+    <!-- TAB 5: PROMOTIONS, CASHBACK & MISSIONS -->
+    <div id="tab-promo" class="tab-section hidden">
+      <div class="card" style="border-color:var(--neon-green);">
+        <div class="card-title">
+          <span>💸 กระเป๋าคืนยอดเสียอัตโนมัติ (VIP CASHBACK 10%)</span>
+          <span class="badge-sim" style="color:var(--neon-green);">กดรับได้ทันที</span>
+        </div>
+        <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:10px;">
+          ทุกรอบที่หมุนสล็อตหรือเล่นมินิเกมแล้วไม่ถูกรางวัล ระบบจะสะสมเงินคืนยอดเสียให้ 10% อัตโนมัติ
+        </p>
+        <div style="background:#090617; padding:12px; border-radius:12px; display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <div style="font-size:0.75rem; color:var(--text-muted);">ยอดเงินคืนสะสมปัจจุบัน</div>
+            <div class="font-cyber text-green" style="font-size:1.4rem; font-weight:800;" id="cashbackBoxAmount">฿0.00</div>
+          </div>
+          <button class="btn btn-cyan" style="max-width:150px;" onclick="claimCashback()">รับเงินคืนเข้ากระเป๋า</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>🎯 ภารกิจรายวัน & รหัสโค้ดเครดิตฟรี (ต้องให้ Admin อนุมัติ)</span></div>
+        <div style="display:flex; gap:8px; margin-bottom:14px;">
+          <input type="text" id="promoCodeInput" class="input-control" placeholder="ติดต่อ Admin เพื่อขอรับเครดิตโบนัส">
+          <button class="btn btn-cyan" style="max-width:130px;" onclick="redeemPromoCode()">ตรวจสอบโค้ด</button>
+        </div>
+        <div id="missionList"></div>
+      </div>
+    </div>
+
+    <!-- TAB 6: ACCOUNT & SUPPORT -->
+    <div id="tab-account" class="tab-section hidden">
+      <div class="card">
+        <div class="card-title">
+          <span>👤 ข้อมูลสมาชิก VIP</span>
+          <span class="badge-sim" style="color:var(--neon-green);">● กำลังออนไลน์ (Simulation)</span>
+        </div>
+        <div style="background:var(--bg-panel); padding:14px; border-radius:12px; margin-bottom:12px;">
+          <div style="font-size:1.15rem; font-weight:700; color:var(--neon-gold);" id="accUsername">VIP_Guest</div>
+          <div style="font-size:0.8rem; color:var(--text-muted);">รหัสสมาชิก (User ID): <strong id="accUserId">RN-777001</strong></div>
+          <div style="font-size:0.8rem; color:var(--text-muted);">เบอร์โทรศัพท์/บัญชี: <strong id="accPhone">089-999-9999</strong></div>
+          <div style="font-size:0.8rem; color:var(--text-muted);">บัญชีฝากหลัก: <strong>นาย เทลรายุทธ (KBANK)</strong></div>
+          <div style="font-size:0.8rem; color:var(--text-muted);">วันที่สมัครสมาชิก: <strong>11 ธ.ค. 2569</strong></div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px;">
+          <div style="background:#0a071c; padding:10px; border-radius:10px; text-align:center;">
+            <div style="font-size:0.75rem; color:var(--text-muted);">ยอดฝากสะสม</div>
+            <div class="text-green" style="font-weight:700;" id="totalDepStat">฿0.00</div>
+          </div>
+          <div style="background:#0a071c; padding:10px; border-radius:10px; text-align:center;">
+            <div style="font-size:0.75rem; color:var(--text-muted);">ยอดถอนสะสม</div>
+            <div class="text-gold" style="font-weight:700;" id="totalWithStat">฿0.00</div>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+          <button class="btn btn-gold" onclick="switchTab('deposit')">📱 สร้าง QR สแกนจ่าย</button>
+          <button class="btn btn-cyan" onclick="switchTab('withdraw')">💸 ถอนเงินสด</button>
+        </div>
+        <button class="btn btn-outline" style="margin-bottom:8px; border-color:var(--neon-gold); color:var(--neon-gold);" onclick="openAdminGate()">
+          🛡️ เข้าสู่ระบบจัดการ Admin (ฝาก-ถอน)
+        </button>
+        <button class="btn btn-outline" style="margin-bottom:8px; border-color:var(--neon-red); color:var(--neon-red);" onclick="openModal('resetModal')">
+          🗑️ รีเซ็ตข้อมูลจำลองทั้งหมด
+        </button>
+        <button class="btn btn-outline" onclick="handleLogout()">🚪 ออกจากระบบ / สลับบัญชีผู้ใช้งาน</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Bottom Navigation Bar -->
+<nav class="bottom-nav hidden" id="bottomNav">
+  <button class="b-item active" data-tab="lobby" onclick="switchTab('lobby')"><span class="b-icon">🏠</span>หน้าแรก</button>
+  <button class="b-item" data-tab="arcade" onclick="switchTab('arcade')"><span class="b-icon">🎮</span>มินิเกม</button>
+  <button class="b-item" data-tab="slot" onclick="switchTab('slot')"><span class="b-icon">🎰</span>สล็อต</button>
+  <button class="b-item" data-tab="heroes" onclick="switchTab('heroes')"><span class="b-icon">🎭</span>ตัวละคร</button>
+  <button class="b-item" data-tab="wheel" onclick="switchTab('wheel')"><span class="b-icon">🎡</span>กงล้อ</button>
+  <button class="b-item" data-tab="deposit" onclick="switchTab('deposit')"><span class="b-icon">📱</span>สแกน QR</button>
+  <button class="b-item" data-tab="account" onclick="switchTab('account')"><span class="b-icon">👤</span>บัญชี</button>
+</nav>
+
+<!-- ================= MODALS ================= -->
+
+<!-- Admin Login Gate Modal -->
+<div class="modal-backdrop" id="adminAuthModal">
+  <div class="modal-card">
+    <div class="card-title">
+      <span>🛡️ ยืนยันตัวตนผู้ดูแลระบบ (ADMIN ACCESS)</span>
+      <button class="feat-btn" onclick="closeModal('adminAuthModal')">✕</button>
+    </div>
+    <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:12px;">
+      กรุณากรอกรหัสผ่าน Admin เพื่อจัดการอนุมัติรายการฝากเงิน และทำรายการ ฝาก-ถอน ให้สมาชิก
+    </p>
+    <div class="input-group">
+      <label>รหัสผ่าน Admin (ค่าเริ่มต้น: admin777)</label>
+      <input type="password" id="adminPinInput" class="input-control" placeholder="กรอกรหัสผ่าน Admin">
+    </div>
+    <button class="btn btn-gold" onclick="verifyAdminLogin()">🔓 เข้าสู่แผงควบคุม Admin</button>
+  </div>
+</div>
+
+<!-- Admin Control Panel Modal -->
+<div class="modal-backdrop" id="adminPanelModal">
+  <div class="modal-card" style="max-width:540px;">
+    <div class="card-title">
+      <span>🛡️ ADMIN PANEL • จัดการฝาก-ถอนเงิน</span>
+      <button class="feat-btn" onclick="closeModal('adminPanelModal')">✕ ปิด</button>
+    </div>
+
+    <!-- User Summary in Admin -->
+    <div style="background:#090617; border:1px solid #2b2359; border-radius:12px; padding:12px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center;">
+      <div>
+        <div style="font-size:0.75rem; color:var(--text-muted);">บัญชีสมาชิกที่กำลังจัดการ</div>
+        <div style="font-weight:700; color:var(--neon-cyan);" id="adminTargetUser">VIP_Guest (RN-777001)</div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-size:0.75rem; color:var(--text-muted);">ยอดเงินคงเหลือปัจจุบัน</div>
+        <div class="font-cyber text-gold" style="font-size:1.15rem; font-weight:800;" id="adminTargetBalance">฿0.00</div>
+      </div>
+    </div>
+
+    <!-- Section 1: Pending QR Deposits Approval -->
+    <div style="margin-bottom:16px;">
+      <div style="font-size:0.9rem; font-weight:700; color:var(--neon-gold); margin-bottom:8px;">
+        📩 รายการ User แจ้งสแกน QR รออนุมัติ (<span id="adminPendingCount">0</span>)
+      </div>
+      <div id="adminPendingContainer" style="max-height:190px; overflow-y:auto;"></div>
+    </div>
+
+    <!-- Section 2: Direct Admin Deposit / Withdraw -->
+    <div style="border-top:1px solid #2b2359; padding-top:14px;">
+      <div style="font-size:0.9rem; font-weight:700; color:var(--neon-cyan); margin-bottom:8px;">
+        ⚡ ทำรายการ ฝาก / ถอน โดยตรง (สิทธิ์เฉพาะ Admin)
+      </div>
+      <div class="input-group">
+        <label>ระบุจำนวนเงินที่ต้องการทำรายการ (บาท)</label>
+        <input type="number" id="adminDirectAmount" class="input-control" placeholder="เช่น 500" min="1">
+      </div>
+      <div class="input-group">
+        <label>หมายเหตุรายการ (ไม่บังคับ)</label>
+        <input type="text" id="adminDirectNote" class="input-control" placeholder="เช่น ตรวจสอบสลิป QR เรียบร้อย / ถอนเงินสด">
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <button class="btn btn-green" onclick="adminExecuteTransaction('DEPOSIT')">➕ ฝากเงินเข้าบัญชี (เพิ่มเครดิต)</button>
+        <button class="btn btn-primary" onclick="adminExecuteTransaction('WITHDRAW')">➖ ถอนเงินออกจากบัญชี (หักเครดิต)</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- E-Slip Modal -->
+<div class="modal-backdrop" id="slipModal">
+  <div class="modal-card" style="text-align:center;">
+    <div style="font-size:2.6rem;">✅</div>
+    <h3 style="color:var(--neon-green); margin:4px 0;" id="slipTitle">ทำรายการสำเร็จ</h3>
+    <div style="font-size:0.78rem; color:var(--text-muted);" id="slipDate">11 ธ.ค. 2569 • 20:44 น.</div>
+    <div style="font-size:1.8rem; font-weight:800; color:var(--neon-gold); margin:10px 0;" id="slipAmount">฿500.00</div>
+    <div style="background:#090617; border-radius:12px; padding:12px; text-align:left; font-size:0.82rem; line-height:1.7;">
+      <div>เลขที่อ้างอิง: <strong id="slipRef">TXN-202612118891</strong></div>
+      <div>ผู้ทำรายการ: <strong id="slipUser">VIP_Guest</strong></div>
+      <div>ช่องทาง / บัญชี: <strong id="slipChannel">นาย เทลรายุทธ (KBANK)</strong></div>
+      <div>ยอดเงินคงเหลือล่าสุด: <strong class="text-green" id="slipNewBal">฿500.00</strong></div>
+    </div>
+    <div style="font-size:0.7rem; color:var(--text-muted); margin:8px 0;">ROYAL NEON 777 • E-SLIP SIMULATION</div>
+    <div style="display:flex; gap:8px;">
+      <button class="btn btn-outline" onclick="copyText(document.getElementById('slipRef').innerText, 'คัดลอกเลขอ้างอิงแล้ว')">📋 คัดลอกอ้างอิง</button>
+      <button class="btn btn-cyan" onclick="closeModal('slipModal')">เสร็จสิ้น</button>
+    </div>
+  </div>
+</div>
+
+<!-- Mega Win Modal -->
+<div class="modal-backdrop" id="megaWinModal" onclick="closeModal('megaWinModal')">
+  <div class="modal-card mega-win-card">
+    <div style="font-size:3rem;" id="megaWinHeroIcon">👑💰🎉</div>
+    <h2 class="font-cyber" style="color:var(--neon-gold); font-size:1.8rem; margin:6px 0;" id="megaWinTitle">MEGA WIN!</h2>
+    <p style="font-size:0.9rem;" id="megaWinQuote">ยินดีด้วย! คุณได้รับรางวัลใหญ่</p>
+    <div class="font-cyber" style="font-size:2.1rem; font-weight:900; color:var(--neon-green); margin:12px 0;" id="megaWinAmount">฿0.00</div>
+    <p style="font-size:0.75rem; color:var(--text-muted);">(แตะที่ใดก็ได้เพื่อดำเนินการต่อ)</p>
+  </div>
+</div>
+
+<!-- Paytable Modal -->
+<div class="modal-backdrop" id="paytableModal">
+  <div class="modal-card">
+    <div class="card-title">
+      <span>📊 ตารางอัตราการจ่ายรางวัล (PAYTABLE)</span>
+      <button class="feat-btn" onclick="closeModal('paytableModal')">✕</button>
+    </div>
+    <p style="font-size:0.78rem; color:var(--text-muted); margin-bottom:10px;">เรียงสัญลักษณ์เหมือนกัน 3, 4 หรือ 5 ตัวจากซ้ายไปขวาตามเส้นจ่ายเงิน (20 Paylines)</p>
+    <table>
+      <tr><th>สัญลักษณ์</th><th>3 ตัว</th><th>4 ตัว</th><th>5 ตัว</th></tr>
+      <tr><td>7️⃣ เลข 7 นำโชค</td><td>x5</td><td>x15</td><td>x50</td></tr>
+      <tr><td>💎 เพชรนีออน</td><td>x4</td><td>x12</td><td>x35</td></tr>
+      <tr><td>👑 มงกุฎทอง</td><td>x3</td><td>x10</td><td>x25</td></tr>
+      <tr><td>🔔 ระฆังทอง</td><td>x2</td><td>x6</td><td>x15</td></tr>
+      <tr><td>🍒 เชอร์รี่ / 🍋 เลมอน</td><td>x1</td><td>x3</td><td>x8</td></tr>
+    </table>
+    <div style="background:#090617; padding:10px; border-radius:10px; font-size:0.78rem; margin-top:10px; line-height:1.6;">
+      <div>🃏 <strong class="text-cyan">WILD:</strong> ใช้แทนได้ทุกสัญลักษณ์ ยกเว้น Scatter เพื่อช่วยให้ชนะรางวัล</div>
+      <div>🌟 <strong class="text-gold">SCATTER:</strong> ปรากฏ 3 ตัวขึ้นไปที่ใดก็ได้บนวงล้อ รับโหมดหมุนฟรี (Free Spins) 10 รอบ พร้อมตัวคูณรางวัล!</div>
+      <div>🔥 <strong class="text-green">FEVER COMBO:</strong> ชนะติดต่อกัน 2 รอบขึ้นไป รับโบนัสตัวคูณเพิ่มสูงสุด +50%!</div>
+    </div>
+  </div>
+</div>
+
+<!-- Reset Confirmation Modal -->
+<div class="modal-backdrop" id="resetModal">
+  <div class="modal-card" style="text-align:center;">
+    <div style="font-size:2.4rem;">⚠️</div>
+    <h3 style="color:var(--neon-red); margin:6px 0;">รีเซ็ตข้อมูลจำลองทั้งหมด?</h3>
+    <p style="font-size:0.84rem; color:var(--text-muted); margin-bottom:16px;">
+      ยอดเงินคงเหลือจะกลับไปเริ่มต้นที่ ฿0.00 และประวัติการทำธุรกรรมทั้งหมดจะถูกล้าง
+    </p>
+    <div style="display:flex; gap:8px;">
+      <button class="btn btn-outline" onclick="closeModal('resetModal')">ยกเลิก</button>
+      <button class="btn btn-primary" onclick="resetAllData()">ยืนยันรีเซ็ต</button>
+    </div>
+  </div>
+</div>
+
+<!-- PWA Install Guide Modal -->
+<div class="modal-backdrop" id="installModal">
+  <div class="modal-card">
+    <div class="card-title">
+      <span>📲 ติดตั้งเป็นแอปพลิเคชัน</span>
+      <button class="feat-btn" onclick="closeModal('installModal')">✕</button>
+    </div>
+    <p style="font-size:0.8rem; color:var(--neon-cyan); margin-bottom:10px;">เปิดเล่นเต็มจอเหมือนแอปจริง ไม่ต้องโหลดผ่านสโตร์</p>
+    <div style="font-size:0.82rem; line-height:1.6;">
+      <p style="margin-bottom:8px;"><strong>🤖 สำหรับมือถือ Android (Chrome):</strong><br>แตะปุ่มเมนู จุด 3 จุด (⋮) มุมขวาบน → เลือก "เพิ่มลงในหน้าจอหลัก (Add to Home screen)"</p>
+      <p style="margin-bottom:8px;"><strong>🍎 สำหรับ iPhone / iPad (Safari):</strong><br>แตะปุ่ม แชร์ (Share) ด้านล่าง → เลือก "เพิ่มไปยังหน้าจอโฮม (Add to Home Screen)"</p>
+      <p><strong>💻 สำหรับคอมพิวเตอร์ (Chrome / Edge):</strong><br>คลิกไอคอน ติดตั้งแอป ที่แถบช่องใส่ URL ด้านบนขวา</p>
+    </div>
+    <button class="btn btn-cyan" style="margin-top:14px;" onclick="closeModal('installModal')">เข้าใจแล้ว</button>
+  </div>
+</div>
+
+<script>
+  // ================= SAFE STORAGE & TOAST =================
+  function safeGetStorage(key) {
+    try { return localStorage.getItem(key); } catch (e) { return null; }
+  }
+  function safeSetStorage(key, val) {
+    try { localStorage.setItem(key, val); } catch (e) {}
+  }
+  function safeRemoveStorage(key) {
+    try { localStorage.removeItem(key); } catch (e) {}
+  }
+
+  function showToast(msg, type = 'info') {
+    const container = document.getElementById('toastContainer');
+    if (!container) return;
+    const item = document.createElement('div');
+    item.className = `toast-item ${type}`;
+    item.innerText = msg;
+    container.appendChild(item);
+    setTimeout(() => {
+      item.style.opacity = '0';
+      item.style.transition = 'opacity 0.25s';
+      setTimeout(() => item.remove(), 260);
+    }, 3200);
+  }
+
+  // ================= CONFETTI PARTICLES =================
+  const confettiParticles = [];
+  let confettiAnimId = null;
+
+  function fireConfetti(count = 70) {
+    const canvas = document.getElementById('confettiCanvas');
+    if (!canvas) return;
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    const colors = ['#ffd700', '#ff007f', '#00f3ff', '#00ff88', '#9d00ff'];
+    for (let i = 0; i < count; i++) {
+      confettiParticles.push({
+        x: canvas.width / 2 + (Math.random() - 0.5) * 160,
+        y: canvas.height / 2 + (Math.random() - 0.5) * 80,
+        vx: (Math.random() - 0.5) * 14,
+        vy: Math.random() * -12 - 3,
+        size: Math.random() * 7 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        life: 90 + Math.random() * 40
+      });
+    }
+    if (!confettiAnimId) animateConfetti();
+  }
+
+  function animateConfetti() {
+    const canvas = document.getElementById('confettiCanvas');
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (let i = confettiParticles.length - 1; i >= 0; i--) {
+      const p = confettiParticles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.35;
+      p.life--;
+      ctx.fillStyle = p.color;
+      ctx.globalAlpha = Math.max(0, p.life / 120);
+      ctx.fillRect(p.x, p.y, p.size, p.size * 0.6);
+      if (p.life <= 0) confettiParticles.splice(i, 1);
+    }
+    ctx.globalAlpha = 1;
+    if (confettiParticles.length > 0) {
+      confettiAnimId = requestAnimationFrame(animateConfetti);
+    } else {
+      confettiAnimId = null;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+  }
+
+  // ================= CHARACTERS DATABASE (8 UNIQUE HEROES) =================
+  const CHARACTERS = [
+    {
+      id: 'kitsune', name: 'Kitsune Neon', title: 'จิ้งจอกเก้าหางไซเบอร์', avatar: '🦊', rarity: 'SR', unlockCost: 0,
+      bgGradient: 'linear-gradient(135deg, #ff550033, #ff007f33)',
+      buffTitle: 'มายาจิ้งจอก: เพิ่มโอกาสออก WILD +15%', buffType: 'wild_boost',
+      quotes: { idle: '"พร้อมลุยแล้ว! เดี๋ยวข้าจะเสก WILD ให้นะ!"', win: '"ฮ่าๆ เห็นไหมล่ะ! พลังจิ้งจอกนำโชคทำงานแล้ว!"', big: '"สุดยอดไปเลย! แสงนีออนทองคำส่องสว่างแล้ว!"' }
+    },
+    {
+      id: 'valkyrie', name: 'Cyber Valkyrie', title: 'เทพธิดานักรบแสงเหนือ', avatar: '🧝‍♀️', rarity: 'SR', unlockCost: 0,
+      bgGradient: 'linear-gradient(135deg, #00f3ff33, #0066ff33)',
+      buffTitle: 'ปีกแห่งชัยชนะ: โบนัสเงินรางวัลชนะ +15% ทุกรอบ', buffType: 'win_mult',
+      quotes: { idle: '"ดาบแห่งแสงพร้อมฟาดฟันรางวัลใหญ่แล้ว!"', win: '"ชัยชนะเป็นของเรา รับโบนัสพิเศษไปเลย!"', big: '"เทพเจ้าประทานพร! รางวัลระดับตำนาน!"' }
+    },
+    {
+      id: 'caishen', name: 'Mecha Caishen', title: 'เทพเจ้าไฉ่ซิงเอี๊ยจักรกล', avatar: '🧧', rarity: 'SSR', unlockCost: 500,
+      bgGradient: 'linear-gradient(135deg, #ffd70033, #ff330033)',
+      buffTitle: 'อั่งเปามหาเฮง: สุ่มแจกอั่งเปาเงินสด +2x เบ็ท ระหว่างหมุน', buffType: 'cash_drop',
+      quotes: { idle: '"ขอให้ร่ำรวย เฮงๆ ปังๆ ตลอดทั้งวัน!"', win: '"รับอั่งเปาความโชคดีไปเลยลูกหลาน!"', big: '"ทองคำหล่นทับ! มหาเศรษฐีคนใหม่ถือกำเนิดแล้ว!"' }
+    },
+    {
+      id: 'zeus', name: 'Zeus Overlord', title: 'มหาเทพสายฟ้าโอลิมปัส', avatar: '⚡', rarity: 'SSR', unlockCost: 1000,
+      bgGradient: 'linear-gradient(135deg, #9d00ff33, #ffd70033)',
+      buffTitle: 'สายฟ้าฟาดตัวคูณ: เมื่อชนะมีโอกาสสุ่มคูณ x3 ถึง x5!', buffType: 'lightning_mult',
+      quotes: { idle: '"จงสัมผัสถึงพลังสายฟ้าแห่งโอลิมปัส!"', win: '"เปรี้ยง! สายฟ้าฟาดตัวคูณรางวัลลงมาแล้ว!"', big: '"พลังแห่งทวยเทพ! ไม่มีใครหยุดเจ้าได้!"' }
+    },
+    {
+      id: 'neko', name: 'Lucky Astro Neko', title: 'แมวกวักอวกาศนำโชค', avatar: '🐱', rarity: 'SSR', unlockCost: 1500,
+      bgGradient: 'linear-gradient(135deg, #ff66cc33, #ffd70033)',
+      buffTitle: 'กวักทรัพย์เรียกฟรีสปิน: เพิ่มโอกาสออก SCATTER +20%', buffType: 'scatter_boost',
+      quotes: { idle: '"เมี้ยว~ กวักเรียก Scatter มาให้ครบ 3 ตัวกันเถอะ!"', win: '"เมี้ยววว! โชคลาภวิ่งเข้ามาหาแล้ว!"', big: '"ปังปุริเย่! แจ็คพอตแตกกระจายเลยเมี้ยว!"' }
+    },
+    {
+      id: 'samurai', name: 'Ronin Shadow 777', title: 'ซามูไรเงาจันทรา', avatar: '🥷', rarity: 'SSR', unlockCost: 2000,
+      bgGradient: 'linear-gradient(135deg, #33336666, #ff005533)',
+      buffTitle: 'ดาบผ่ามิติ: เปลี่ยนแถวกลางเป็น WILD อัตโนมัติเมื่อเกจเต็ม', buffType: 'wild_reel',
+      quotes: { idle: '"คมดาบของข้าจะผ่าเอาชัยชนะมาให้เจ้าเอง..."', win: '"เพลงดาบไร้พ่าย! ฟันรางวัลเข้ากระเป๋า!"', big: '"วิถีแห่งซามูไร! ชัยชนะอันยิ่งใหญ่!"' }
+    },
+    {
+      id: 'queen', name: 'Cleopatra Prism', title: 'ราชินีไอยคุปต์แสงเพชร', avatar: '👸', rarity: 'UR', unlockCost: 3500,
+      bgGradient: 'linear-gradient(135deg, #ffd70044, #00f3ff44)',
+      buffTitle: 'คำสาปฟาโรห์: โหมด Free Spins คูณรางวัลเพิ่มเป็น x3!', buffType: 'fs_x3',
+      quotes: { idle: '"ขุมทรัพย์แห่งพีระมิดรอผู้คู่ควรอยู่..."', win: '"เพชรนิลจินดาแห่งไอยคุปต์เป็นของเจ้าแล้ว"', big: '"ความมั่งคั่งชั่วนิรันดร์! ราชินีขอแสดงความยินดี!"' }
+    },
+    {
+      id: 'dragon', name: 'Azure Dragon Emperor', title: 'จักรพรรดิมังกรฟ้าบรรพกาล', avatar: '🐉', rarity: 'UR', unlockCost: 5000,
+      bgGradient: 'linear-gradient(135deg, #00ff8833, #9d00ff44)',
+      buffTitle: 'พรแห่งมังกร: ชนะรางวัล +25% และเพิ่มโอกาส WILD & SCATTER', buffType: 'all_boost',
+      quotes: { idle: '"มังกรฟ้าตื่นจากการหลับใหล เตรียมรับมหาโชค!"', win: '"เสียงคำรามแห่งมังกร นำพาทรัพย์สินมหาศาล!"', big: '"เหนือฟ้ายังมีมังกร! รางวัลระดับจักรพรรดิ!"' }
+    }
+  ];
+
+  // ================= 16 FAMOUS GAME PROVIDERS =================
+  const PROVIDERS = [
+    { id: 'PG', name: 'PG SOFT (จำลอง)', icon: '🐼', desc: 'ยอดนิยมอันดับ 1', isNew: false },
+    { id: 'PP', name: 'PRAGMATIC PLAY', icon: '⚡', desc: 'ซื้อฟรีสปินสุดมันส์', isNew: false },
+    { id: 'JILI', name: 'JILI SLOT', icon: '🐉', desc: 'โบนัสแตกไว', isNew: false },
+    { id: 'JOKER', name: 'JOKER GAMING', icon: '🃏', desc: 'คลาสสิกแจ็คพอต', isNew: false },
+    { id: 'SLOTXO', name: 'SLOT XO', icon: '👑', desc: 'ตำนานสล็อต', isNew: false },
+    { id: 'NOLIMIT', name: 'NOLIMIT CITY', icon: '💀', desc: 'ตัวคูณมหาโหด', isNew: false },
+    { id: 'HACKSAW', name: 'HACKSAW GAMING', icon: '🦝', desc: 'ตัวคูณหลักหมื่นเท่า', isNew: true },
+    { id: 'RELAX', name: 'RELAX GAMING', icon: '🚂', desc: 'ตำนานรถไฟ Money Train', isNew: true },
+    { id: 'PUSH', name: 'PUSH GAMING', icon: '🦈', desc: 'ฉลามคลั่งแจ็คพอต', isNew: true },
+    { id: 'HABANERO', name: 'HABANERO', icon: '🌶️', desc: 'สายฟ้าฟาดโบนัสเดือด', isNew: true },
+    { id: 'CQ9', name: 'CQ9 GAMING', icon: '🦁', desc: 'ค่ายดังเอเชียแตกหนัก', isNew: true },
+    { id: 'SPADE', name: 'SPADEGAMING', icon: '♠️', desc: 'กราฟิกเอเชียสุดอลังการ', isNew: true },
+    { id: 'REDTIGER', name: 'RED TIGER', icon: '🐅', desc: 'แจ็คพอตรายชั่วโมง', isNew: true },
+    { id: 'NETENT', name: 'NETENT', icon: '💎', desc: 'ค่ายระดับตำนานยุโรป', isNew: true },
+    { id: 'MICRO', name: 'MICROGAMING', icon: '🎰', desc: 'ผู้บุกเบิกสล็อตโลก', isNew: true },
+    { id: 'PLAYNGO', name: "PLAY'N GO", icon: '📖', desc: 'ตำนาน Book of Dead', isNew: true }
+  ];
+
+  const GAME_TEMPLATES = [
+    ['Mahjong Ways 2', '🀄', '96.95%'], ['Treasures of Aztec', '🗿', '96.71%'], ['Lucky Neko', '🐱', '96.73%'],
+    ['Gates of Olympus', '⚡', '96.50%'], ['Sweet Bonanza', '🍭', '96.48%'], ['Starlight Princess', '👸', '96.50%'],
+    ['Caishen Wins', '🏮', '96.92%'], ['Wild Bandito', '💀', '96.73%'], ['Ways of the Qilin', '🐉', '96.69%'],
+    ['Roma Legacy', '⚔️', '96.20%'], ['Golden Empire', '🏛️', '96.50%'], ['Fortune Tiger', '🐯', '96.81%'],
+    ['Money Train 4', '🚂', '96.50%'], ['Wanted Dead or a Wild', '🤠', '96.38%'], ['Razor Shark', '🦈', '96.70%'],
+    ['Sugar Rush 1000', '🍬', '96.53%'], ['Book of Dead', '📖', '96.21%'], ['Starburst XXXtreme', '🌟', '96.26%'],
+    ['Koi Gate Deluxe', '🐟', '98.00%'], ['Neon 777 Deluxe', '🎰', '97.20%']
+  ];
+
+  const ALL_GAMES = [];
+  PROVIDERS.forEach((p, pIdx) => {
+    GAME_TEMPLATES.forEach((g, gIdx) => {
+      ALL_GAMES.push({
+        id: `${p.id}_${gIdx+1}`,
+        providerId: p.id,
+        providerName: p.name,
+        name: pIdx === 0 ? g[0] : `${g[0]} [${p.id}]`,
+        icon: g[1],
+        rtp: g[2],
+        hot: gIdx < 3
+      });
+    });
+  });
+
+  const SYMBOLS = ['7️⃣', '💎', '👑', '🔔', '🍒', '🍋', '🃏', '🌟'];
+  const ALLOWED_QR_AMOUNTS = [100, 300, 500, 1000, 5000];
+  const ADMIN_PASSCODE = 'admin777';
+
+  function defaultState() {
+    return {
+      loggedIn: false,
+      username: 'VIP_Guest',
+      phone: '089-999-9999',
+      userId: 'RN-777001',
+      balance: 0,
+      totalDeposit: 0,
+      totalWithdraw: 0,
+      totalWagered: 0,
+      bet: 5,
+      freeSpins: 0,
+      winCount: 0,
+      lossCount: 0,
+      history: [],
+      pendingDeposits: [],
+      claimedCheckin: false,
+      claimedCodes: [],
+      currentGame: ALL_GAMES[0],
+      activeHeroId: 'kitsune',
+      unlockedHeroes: ['kitsune', 'valkyrie'],
+      heroLevels: { kitsune: 1, valkyrie: 1, caishen: 1, zeus: 1, neko: 1, samurai: 1, queen: 1, dragon: 1 },
+      skillCharge: 0,
+      favoriteGames: ['PG_1', 'PP_4', 'HACKSAW_14'],
+      cashbackPool: 0,
+      wheelTickets: 1,
+      spinsSinceTicket: 0,
+      winRatePreset: 'RTP_96'
+    };
+  }
+
+  let state = (() => {
+    const raw = safeGetStorage('royalNeonState_v8') || safeGetStorage('royalNeonState_v7');
+    if (raw) {
+      try { return Object.assign(defaultState(), JSON.parse(raw)); } catch (e) {}
+    }
+    return defaultState();
+  })();
+
+  let isSpinning = false;
+  let isWheelSpinning = false;
+  let wheelRotation = 0;
+  let turboMode = false;
+  let autoSpinRemaining = 0;
+  let comboStreak = 0;
+  let soundEnabled = true;
+  let historyFilter = 'ALL';
+  let onlyFavorites = false;
+  let jackpotAmount = 1284950.00;
+  let selectedQrAmount = 500;
+
+  function saveState() {
+    safeSetStorage('royalNeonState_v8', JSON.stringify(state));
+    updateUI();
+  }
+
+  function getActiveHero() {
+    return CHARACTERS.find(c => c.id === state.activeHeroId) || CHARACTERS[0];
+  }
+
+  // ================= WEB AUDIO SYNTHESIZER =================
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  const audioCtx = AudioCtx ? new AudioCtx() : null;
+  function playTone(freq, type = 'sine', duration = 0.1, vol = 0.08) {
+    if (!soundEnabled || !audioCtx) return;
+    try {
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    } catch (e) {}
+  }
+  function toggleSound() {
+    soundEnabled = !soundEnabled;
+    document.getElementById('soundToggle').innerText = soundEnabled ? '🔊' : '🔇';
+  }
+
+  // ================= AUTHENTICATION =================
+  function toggleAuthMode(mode) {
+    document.getElementById('tabLoginBtn').classList.toggle('active', mode === 'login');
+    document.getElementById('tabRegBtn').classList.toggle('active', mode === 'register');
+    document.getElementById('loginForm').classList.toggle('hidden', mode !== 'login');
+    document.getElementById('registerForm').classList.toggle('hidden', mode !== 'register');
+  }
+
+  function handleLogin() {
+    const u = document.getElementById('loginUser').value.trim() || 'VIP_Guest';
+    state.loggedIn = true;
+    state.username = u;
+    saveState();
+    playTone(520, 'triangle', 0.2);
+    showToast(`ยินดีต้อนรับคุณ ${u}!`, 'success');
+  }
+
+  function quickGuestLogin() {
+    state.loggedIn = true;
+    state.username = 'VIP_Guest';
+    state.phone = '089-999-9999';
+    saveState();
+    playTone(620, 'triangle', 0.2);
+    showToast('เข้าสู่ระบบทดลอง VIP_Guest สำเร็จ!', 'success');
+  }
+
+  function handleRegister() {
+    const u = document.getElementById('regUser').value.trim();
+    const ph = document.getElementById('regPhone').value.trim() || '089-999-9999';
+    const p1 = document.getElementById('regPass').value;
+    const p2 = document.getElementById('regPass2').value;
+    if (!u || !p1) return showToast('กรุณากรอกชื่อผู้ใช้งานและรหัสผ่าน', 'error');
+    if (p1 !== p2) return showToast('รหัสผ่านยืนยันไม่ตรงกัน', 'error');
+
+    state.loggedIn = true;
+    state.username = u;
+    state.phone = ph;
+    state.userId = 'RN-' + Math.floor(100000 + Math.random() * 900000);
+    state.balance = 0;
+    saveState();
+    showToast('สมัครสมาชิกสำเร็จ! เลือกแพ็กเกจสร้าง QR เพื่อสแกนจ่ายและรอ Admin อนุมัติ', 'success');
+  }
+
+  function handleLogout() {
+    autoSpinRemaining = 0;
+    state.loggedIn = false;
+    saveState();
+  }
+
+  // ================= NAVIGATION & UI =================
+  function switchTab(tabName) {
+    document.querySelectorAll('.tab-section').forEach(el => el.classList.add('hidden'));
+    const target = document.getElementById('tab-' + tabName);
+    if (target) target.classList.remove('hidden');
+
+    document.querySelectorAll('.nav-chip, .b-item').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.tab === tabName);
+    });
+    if (tabName === 'arcade') initCrashCanvas();
+    playTone(440, 'sine', 0.06);
+  }
+
+  function formatMoney(num) {
+    return '฿' + Number(num || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  const WIN_RATE_PRESETS = {
+    RTP_96: { houseEdge: 0.04, label: 'RTP 96% (House Edge 4%)', badge: 'EV ผู้เล่น = -4% / รอบ' },
+    RTP_94: { houseEdge: 0.06, label: 'RTP 94% (House Edge 6%)', badge: 'EV ผู้เล่น = -6% / รอบ' },
+    RTP_90: { houseEdge: 0.10, label: 'RTP 90% (House Edge 10%)', badge: 'EV ผู้เล่น = -10% / รอบ' }
+  };
+
+  function getHouseEdge() {
+    if (!WIN_RATE_PRESETS[state.winRatePreset]) state.winRatePreset = 'RTP_96';
+    return WIN_RATE_PRESETS[state.winRatePreset].houseEdge;
+  }
+
+  function generateCrashPoint(houseEdge) {
+    const u = Math.random();
+    if (u < houseEdge) return 1.00;
+    const point = (1 - houseEdge) / (1 - u);
+    return Math.max(1.00, Math.floor(point * 100) / 100);
+  }
+
+  function getMinesMultiplier(totalTiles, bombs, safeOpened, houseEdge) {
+    let winProb = 1;
+    for (let i = 0; i < safeOpened; i++) {
+      winProb *= (totalTiles - bombs - i) / (totalTiles - i);
+    }
+    return Math.floor(((1 - houseEdge) / winProb) * 100) / 100;
+  }
+
+  const WEIGHTED_SLOT_TABLE = [
+    { tier: 'LOSS',   probability: 0.720, multiplier: 0.0,  matchLen: 0 },
+    { tier: 'SMALL',  probability: 0.180, multiplier: 1.5,  matchLen: 3 },
+    { tier: 'MEDIUM', probability: 0.070, multiplier: 3.0,  matchLen: 4 },
+    { tier: 'BIG',    probability: 0.025, multiplier: 10.0, matchLen: 5 },
+    { tier: 'JACKPOT',probability: 0.005, multiplier: 44.0, matchLen: 5 }
+  ];
+
+  function spinWeightedSlot(bet, houseEdge) {
+    const r = Math.random();
+    let cumulative = 0;
+    const rtpScale = (1 - houseEdge) / 0.95;
+    for (const row of WEIGHTED_SLOT_TABLE) {
+      cumulative += row.probability;
+      if (r < cumulative) {
+        const payout = Math.round(bet * row.multiplier * rtpScale * 100) / 100;
+        return { tier: row.tier, matchLen: row.matchLen, payout };
+      }
+    }
+    return { tier: 'LOSS', matchLen: 0, payout: 0 };
+  }
+
+  function setWinRatePreset(key) {
+    if (!WIN_RATE_PRESETS[key]) return;
+    state.winRatePreset = key;
+    playTone(540, 'sine', 0.08);
+    saveState();
+    showToast(`📐 ปรับระบบเป็น ${WIN_RATE_PRESETS[key].label} แล้ว`, 'info');
+  }
+
+  function updateUI() {
+    document.getElementById('authView').classList.toggle('hidden', state.loggedIn);
+    document.getElementById('mainView').classList.toggle('hidden', !state.loggedIn);
+    document.getElementById('headerWallet').classList.toggle('hidden', !state.loggedIn);
+    document.getElementById('bottomNav').classList.toggle('hidden', !state.loggedIn);
+
+    if (!state.loggedIn) return;
+
+    document.getElementById('topBalance').innerText = formatMoney(state.balance);
+    document.getElementById('withdrawableText').innerText = formatMoney(state.balance);
+    document.getElementById('accUsername').innerText = state.username;
+    document.getElementById('accUserId').innerText = state.userId;
+    document.getElementById('accPhone').innerText = state.phone;
+    document.getElementById('totalDepStat').innerText = formatMoney(state.totalDeposit);
+    document.getElementById('totalWithStat').innerText = formatMoney(state.totalWithdraw);
+
+    // Cashback & Lucky Wheel UI
+    document.getElementById('cashbackValTop').innerText = formatMoney(state.cashbackPool);
+    document.getElementById('cashbackBoxAmount').innerText = formatMoney(state.cashbackPool);
+    document.getElementById('wheelTicketsDisplay').innerText = `${state.wheelTickets} ใบ`;
+    const spinsLeft = 20 - (state.spinsSinceTicket || 0);
+    document.getElementById('nextTicketProgress').innerText = `(หมุนสล็อตอีก ${spinsLeft} รอบเพื่อรับตั๋วฟรี 1 ใบ)`;
+    document.getElementById('favCountBadge').innerText = state.favoriteGames.length;
+
+    if (!WIN_RATE_PRESETS[state.winRatePreset]) state.winRatePreset = 'RTP_96';
+    const activePreset = WIN_RATE_PRESETS[state.winRatePreset];
+    const rateLbl = document.getElementById('activeRateLabel');
+    const rateBadge = document.getElementById('rateModeBadge');
+    if (rateLbl) rateLbl.innerText = activePreset.label;
+    if (rateBadge) rateBadge.innerText = activePreset.badge;
+    Object.keys(WIN_RATE_PRESETS).forEach(k => {
+      const btn = document.getElementById('rateBtn_' + k);
+      if (btn) btn.classList.toggle('active', state.winRatePreset === k);
+    });
+
+    // Fever Combo Badge
+    const feverEl = document.getElementById('feverComboBadge');
+    if (comboStreak >= 2) {
+      const pctBonus = comboStreak === 2 ? 10 : comboStreak === 3 ? 25 : 50;
+      feverEl.innerText = `🔥 FEVER COMBO x${comboStreak} (+${pctBonus}%)`;
+      feverEl.classList.remove('hidden');
+    } else {
+      feverEl.classList.add('hidden');
+    }
+
+    // Active Hero UI
+    const hero = getActiveHero();
+    const hLvl = state.heroLevels[hero.id] || 1;
+    document.getElementById('topHeroIcon').innerText = hero.avatar;
+    document.getElementById('topHeroName').innerText = `${hero.name} (${hero.title}) • Lv.${hLvl}`;
+    document.getElementById('topHeroBuff').innerText = `สกิล: ${hero.buffTitle} (+${(hLvl - 1) * 5}% โบนัสเลเวล)`;
+
+    document.getElementById('slotHeroAvatar').innerText = hero.avatar;
+    document.getElementById('slotHeroTitle').innerText = `${hero.name} (Lv.${hLvl})`;
+    document.getElementById('skillChargeText').innerText = `เกจพลังสกิล: ${state.skillCharge}%`;
+    document.getElementById('skillGaugeFill').style.width = `${state.skillCharge}%`;
+
+    // VIP Level Calculation
+    const level = Math.floor(state.totalWagered / 1000) + 1;
+    const nextTarget = level * 1000;
+    const pct = Math.min(100, ((state.totalWagered % 1000) / 1000) * 100);
+    const tierNames = ['BRONZE', 'SILVER', 'GOLD', 'PLATINUM', 'DIAMOND', 'ROYAL'];
+    document.getElementById('vipTierText').innerText = `VIP ${level} (${tierNames[Math.min(level-1, 5)]})`;
+    document.getElementById('vipExpText').innerText = `ยอดหมุนสะสม ${formatMoney(state.totalWagered)} / ${formatMoney(nextTarget)}`;
+    document.getElementById('vipProgressBar').style.width = pct + '%';
+
+    // Slot Info
+    const fsMult = hero.buffType === 'fs_x3' ? 3 : 2;
+    document.getElementById('freeSpinBanner').innerHTML = `🌟 โหมดหมุนฟรี (FREE SPINS) เหลืออีก <span id="fsCount">${state.freeSpins}</span> รอบ! (คูณรางวัล x${fsMult})`;
+    document.getElementById('currentProviderBadge').innerText = state.currentGame.providerName;
+    document.getElementById('currentGameTitle').innerText = `${state.currentGame.icon} ${state.currentGame.name} (SIM)`;
+    document.getElementById('gameRtpLabel').innerText = `RTP ${state.currentGame.rtp}`;
+    document.getElementById('betAmountDisplay').innerText = formatMoney(state.bet);
+    document.getElementById('buyFsCost').innerText = formatMoney(state.bet * 50);
+    document.getElementById('statWin').innerText = state.winCount;
+    document.getElementById('statLoss').innerText = state.lossCount;
+    const totalSpins = state.winCount + state.lossCount;
+    document.getElementById('statRate').innerText = totalSpins > 0 ? ((state.winCount / totalSpins) * 100).toFixed(1) + '%' : '0.0%';
+
+    renderCharacters();
+    renderGames();
+    renderHistory();
+    renderMissions();
+    renderPendingDepositsUI();
+  }
+
+  // ================= ARCADE MINI-GAMES (CRASH, MINES, DICE) =================
+  function openArcadeGame(gameKey) {
+    switchTab('arcade');
+    ['crash', 'mines', 'dice'].forEach(k => {
+      document.getElementById('arcadePanel_' + k).classList.toggle('hidden', k !== gameKey);
+      document.getElementById('arcBtn_' + k).classList.toggle('active', k === gameKey);
+    });
+    if (gameKey === 'crash') initCrashCanvas();
+    if (gameKey === 'mines' && document.getElementById('minesGrid').children.length === 0) renderMinesBoard();
+  }
+
+  let crashBet = 10;
+  let crashState = 'IDLE';
+  let crashMult = 1.00;
+  let crashTarget = 2.00;
+  let crashRaf = null;
+  let crashStartTime = 0;
+
+  function setCrashBet(amt) {
+    if (crashState === 'RUNNING') return;
+    crashBet = amt;
+    document.getElementById('crashBetDisplay').innerText = formatMoney(amt);
+    document.getElementById('crashActionBtn').innerText = `🚀 ปล่อยจรวด (BET ฿${amt})`;
+    document.querySelectorAll('#arcadePanel_crash .q-btn').forEach(b => {
+      b.classList.toggle('active', b.innerText === '฿' + amt);
+    });
+  }
+
+  function initCrashCanvas() {
+    const canvas = document.getElementById('crashCanvas');
+    if (!canvas) return;
+    canvas.width = canvas.parentElement.clientWidth || 600;
+    canvas.height = 230;
+    drawCrashGraph(crashMult, crashState === 'CRASHED');
+  }
+
+  function drawCrashGraph(mult, isCrashed) {
+    const canvas = document.getElementById('crashCanvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width, h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+
+    ctx.strokeStyle = 'rgba(0, 243, 255, 0.1)';
+    ctx.lineWidth = 1;
+    for (let x = 0; x < w; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+    for (let y = 0; y < h; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+
+    const progress = Math.min(1, Math.log(mult) / Math.log(15));
+    const endX = 20 + progress * (w - 60);
+    const endY = h - 25 - progress * (h - 65);
+
+    ctx.beginPath();
+    ctx.moveTo(20, h - 25);
+    ctx.quadraticCurveTo(endX * 0.6, h - 25, endX, endY);
+    ctx.strokeStyle = isCrashed ? '#ff3355' : '#00ff88';
+    ctx.lineWidth = 4;
+    ctx.stroke();
+
+    ctx.font = '26px Kanit';
+    ctx.fillText(isCrashed ? '💥' : '🚀', endX - 12, endY + 8);
+  }
+
+  function handleCrashAction() {
+    if (crashState === 'RUNNING') {
+      cancelAnimationFrame(crashRaf);
+      crashState = 'IDLE';
+      const winAmt = Math.round(crashBet * crashMult * 100) / 100;
+      state.balance += winAmt;
+      state.winCount++;
+      addHistory('WIN', `NEON CRASH ถอนตัวที่ ${crashMult.toFixed(2)}x`, winAmt);
+      document.getElementById('crashStatusText').innerText = `✅ ถอนตัวสำเร็จ! รับ ${formatMoney(winAmt)}`;
+      document.getElementById('crashStatusText').className = 'text-green';
+      const btn = document.getElementById('crashActionBtn');
+      btn.className = 'btn btn-primary';
+      btn.innerText = `🚀 ปล่อยจรวด (BET ฿${crashBet})`;
+      playTone(880, 'triangle', 0.3);
+      if (crashMult >= 2.5) fireConfetti(55);
+      saveState();
+      return;
+    }
+
+    if (state.balance < crashBet) {
+      return showToast('เครดิตไม่พอ กรุณาสแกน QR และรอ Admin อนุมัติก่อนครับ', 'error');
+    }
+
+    state.balance -= crashBet;
+    state.totalWagered += crashBet;
+    crashState = 'RUNNING';
+    crashMult = 1.00;
+    crashTarget = Math.min(50, generateCrashPoint(getHouseEdge()));
+
+    crashStartTime = performance.now();
+    document.getElementById('crashMultText').className = 'crash-mult-num font-cyber text-cyan';
+    document.getElementById('crashStatusText').innerText = '🔥 กำลังทะยานขึ้น... กดถอนก่อนระเบิด!';
+    document.getElementById('crashStatusText').className = 'text-gold';
+
+    const btn = document.getElementById('crashActionBtn');
+    btn.className = 'btn btn-green';
+    playTone(360, 'sawtooth', 0.2);
+    saveState();
+
+    function step(now) {
+      if (crashState !== 'RUNNING') return;
+      const elapsed = (now - crashStartTime) / 1000;
+      crashMult = Math.pow(Math.E, 0.24 * elapsed);
+
+      if (crashMult >= crashTarget) {
+        crashMult = crashTarget;
+        crashState = 'CRASHED';
+        state.lossCount++;
+        state.cashbackPool = (state.cashbackPool || 0) + (crashBet * 0.10);
+        document.getElementById('crashMultText').innerText = crashMult.toFixed(2) + 'x';
+        document.getElementById('crashMultText').className = 'crash-mult-num font-cyber text-red';
+        document.getElementById('crashStatusText').innerText = `💥 จรวดระเบิดที่ ${crashMult.toFixed(2)}x!`;
+        document.getElementById('crashStatusText').className = 'text-red';
+        btn.className = 'btn btn-primary';
+        btn.innerText = `🚀 ลองอีกครั้ง (BET ฿${crashBet})`;
+        drawCrashGraph(crashMult, true);
+        playTone(130, 'sawtooth', 0.4);
+        saveState();
+        return;
+      }
+
+      document.getElementById('crashMultText').innerText = crashMult.toFixed(2) + 'x';
+      btn.innerText = `💰 ถอนเงิน (${formatMoney(crashBet * crashMult)})`;
+      drawCrashGraph(crashMult, false);
+      crashRaf = requestAnimationFrame(step);
+    }
+    crashRaf = requestAnimationFrame(step);
+  }
+
+  let minesActive = false;
+  let minesBombs = new Set();
+  let minesRevealed = new Set();
+  let minesCurrentBet = 10;
+  let minesCurrentMult = 1.00;
+
+  function renderMinesBoard(revealAll = false) {
+    const grid = document.getElementById('minesGrid');
+    if (!grid) return;
+    let html = '';
+    for (let i = 0; i < 25; i++) {
+      const isRev = minesRevealed.has(i);
+      const isBomb = minesBombs.has(i);
+      let cls = 'mine-tile';
+      let icon = '❔';
+      if (isRev && !isBomb) { cls += ' safe'; icon = '💎'; }
+      else if ((isRev || revealAll) && isBomb) { cls += ' bomb'; icon = '💣'; }
+      else if (revealAll && !isBomb) { icon = '💎'; }
+      const disabled = (!minesActive || isRev) ? 'disabled' : '';
+      html += `<button class="${cls}" ${disabled} onclick="clickMineTile(${i})">${icon}</button>`;
+    }
+    grid.innerHTML = html;
+  }
+
+  function startMinesGame() {
+    const bet = Number(document.getElementById('minesBetSelect').value) || 10;
+    const bombCount = Number(document.getElementById('minesBombCount').value) || 5;
+    if (state.balance < bet) return showToast('เครดิตไม่พอ กรุณาสแกน QR และรอ Admin อนุมัติก่อนครับ', 'error');
+
+    state.balance -= bet;
+    state.totalWagered += bet;
+    minesCurrentBet = bet;
+    minesActive = true;
+    minesCurrentMult = 1.00;
+    minesRevealed.clear();
+    minesBombs.clear();
+
+    while (minesBombs.size < bombCount) {
+      minesBombs.add(Math.floor(Math.random() * 25));
+    }
+
+    document.getElementById('minesMultBadge').innerText = 'ตัวคูณปัจจุบัน: 1.00x';
+    document.getElementById('minesStartBtn').classList.add('hidden');
+    const cashBtn = document.getElementById('minesCashoutBtn');
+    cashBtn.classList.remove('hidden');
+    cashBtn.disabled = true;
+    cashBtn.innerText = `💰 ถอนเงิน (${formatMoney(bet)})`;
+    renderMinesBoard();
+    playTone(500, 'triangle', 0.12);
+    saveState();
+  }
+
+  function clickMineTile(idx) {
+    if (!minesActive || minesRevealed.has(idx)) return;
+    minesRevealed.add(idx);
+
+    if (minesBombs.has(idx)) {
+      minesActive = false;
+      state.lossCount++;
+      state.cashbackPool = (state.cashbackPool || 0) + (minesCurrentBet * 0.10);
+      renderMinesBoard(true);
+      document.getElementById('minesStartBtn').classList.remove('hidden');
+      document.getElementById('minesCashoutBtn').classList.add('hidden');
+      playTone(120, 'sawtooth', 0.45);
+      showToast('💣 ตูม! เหยียบกับระเบิดแล้ว (สะสมคืนยอดเสีย +10%)', 'error');
+      saveState();
+      return;
+    }
+
+    const bombCount = minesBombs.size;
+    minesCurrentMult = getMinesMultiplier(25, bombCount, minesRevealed.size, getHouseEdge());
+    const payout = minesCurrentBet * minesCurrentMult;
+
+    document.getElementById('minesMultBadge').innerText = `ตัวคูณปัจจุบัน: ${minesCurrentMult.toFixed(2)}x`;
+    const cashBtn = document.getElementById('minesCashoutBtn');
+    cashBtn.disabled = false;
+    cashBtn.innerText = `💰 ถอนเงิน (${formatMoney(payout)})`;
+    renderMinesBoard();
+    playTone(680 + minesRevealed.size * 35, 'sine', 0.12);
+
+    if (minesRevealed.size === 25 - bombCount) {
+      cashoutMinesGame();
+    }
+  }
+
+  function cashoutMinesGame() {
+    if (!minesActive || minesRevealed.size === 0) return;
+    minesActive = false;
+    const winAmt = Math.round(minesCurrentBet * minesCurrentMult * 100) / 100;
+    state.balance += winAmt;
+    state.winCount++;
+    addHistory('WIN', `NEON MINES (${minesRevealed.size} เพชร • ${minesCurrentMult.toFixed(2)}x)`, winAmt);
+    renderMinesBoard(true);
+    document.getElementById('minesStartBtn').classList.remove('hidden');
+    document.getElementById('minesCashoutBtn').classList.add('hidden');
+    playTone(880, 'triangle', 0.3);
+    fireConfetti(60);
+    showToast(`💎 ถอนเงินสำเร็จ! รับ ${formatMoney(winAmt)}`, 'success');
+    saveState();
+  }
+
+  let diceBet = 10;
+  let isDiceRolling = false;
+
+  function setDiceBet(amt) {
+    diceBet = amt;
+    document.querySelectorAll('#arcadePanel_dice .q-btn').forEach(b => {
+      b.classList.toggle('active', b.innerText === '฿' + amt);
+    });
+  }
+
+  function rollDice(choice) {
+    if (isDiceRolling) return;
+    if (state.balance < diceBet) return showToast('เครดิตไม่พอ กรุณาสแกน QR และรอ Admin อนุมัติก่อนครับ', 'error');
+
+    state.balance -= diceBet;
+    state.totalWagered += diceBet;
+    isDiceRolling = true;
+
+    const b1 = document.getElementById('diceBox1');
+    const b2 = document.getElementById('diceBox2');
+    b1.classList.add('rolling');
+    b2.classList.add('rolling');
+    document.getElementById('diceSumText').innerText = '...';
+    document.getElementById('diceResultMsg').innerText = '🎲 กำลังทอยลูกเต๋า...';
+    playTone(300, 'triangle', 0.15);
+
+    setTimeout(() => {
+      const d1 = Math.floor(Math.random() * 6) + 1;
+      const d2 = Math.floor(Math.random() * 6) + 1;
+      const sum = d1 + d2;
+      const faces = ['', '1️⃣', '2️⃣', '3️⃣', '4️⃣', '5️⃣', '6️⃣'];
+      b1.classList.remove('rolling');
+      b2.classList.remove('rolling');
+      b1.innerText = faces[d1];
+      b2.innerText = faces[d2];
+      document.getElementById('diceSumText').innerText = sum;
+
+      const hEdge = getHouseEdge();
+      let won = false;
+      let mult = 0;
+      if (choice === 'LOW' && sum <= 6) { won = true; mult = Math.floor(((1 - hEdge) / (15 / 36)) * 100) / 100; }
+      else if (choice === 'SEVEN' && sum === 7) { won = true; mult = Math.floor(((1 - hEdge) / (6 / 36)) * 100) / 100; }
+      else if (choice === 'HIGH' && sum >= 8) { won = true; mult = Math.floor(((1 - hEdge) / (15 / 36)) * 100) / 100; }
+
+      if (won) {
+        const winAmt = Math.round(diceBet * mult * 100) / 100;
+        state.balance += winAmt;
+        state.winCount++;
+        addHistory('WIN', `HI-LO DICE (แต้มรวม ${sum} • x${mult})`, winAmt);
+        document.getElementById('diceResultMsg').innerHTML = `<span class="text-green">🎉 ทายถูก! แต้มรวม ${sum} รับรางวัล ${formatMoney(winAmt)}</span>`;
+        playTone(840, 'triangle', 0.25);
+        if (mult >= 4) fireConfetti(50);
+      } else {
+        state.lossCount++;
+        state.cashbackPool = (state.cashbackPool || 0) + (diceBet * 0.10);
+        document.getElementById('diceResultMsg').innerHTML = `<span class="text-red">เสียดาย! แต้มรวมออก ${sum} (สะสมคืนยอดเสีย +10%)</span>`;
+        playTone(180, 'sawtooth', 0.2);
+      }
+      isDiceRolling = false;
+      saveState();
+    }, 520);
+  }
+
+  // ================= LUCKY WHEEL & CASHBACK FUNCTIONS =================
+  function spinLuckyWheel(useCash) {
+    if (isWheelSpinning) return;
+    if (useCash) {
+      if (state.balance < 100) return showToast('เครดิตไม่พอ (ต้องการ ฿100.00)', 'error');
+      state.balance -= 100;
+      addHistory('GAME', 'ซื้อสิทธิ์หมุนกงล้อนำโชค', -100);
+    } else {
+      if (state.wheelTickets < 1) return showToast('ตั๋วกงล้อไม่พอ! หมุนสล็อตครบ 20 รอบเพื่อรับตั๋วฟรี', 'warn');
+      state.wheelTickets -= 1;
+    }
+
+    isWheelSpinning = true;
+    document.getElementById('spinWheelBtn').disabled = true;
+    playTone(400, 'triangle', 0.3);
+
+    const prizes = [
+      { label: 'เครดิตฟรี ฿50', amount: 50 },
+      { label: 'เครดิตฟรี ฿100', amount: 100 },
+      { label: 'โบนัสพิเศษ ฿150', amount: 150 },
+      { label: 'เครดิตฟรี ฿200', amount: 200 },
+      { label: 'รางวัลใหญ่ ฿500', amount: 500 },
+      { label: 'แจ็คพอตกงล้อ ฿2,000!', amount: 2000 }
+    ];
+    const r = Math.random();
+    let prize = prizes[0];
+    if (r > 0.94) prize = prizes[5];
+    else if (r > 0.80) prize = prizes[4];
+    else if (r > 0.60) prize = prizes[3];
+    else if (r > 0.40) prize = prizes[2];
+    else if (r > 0.20) prize = prizes[1];
+
+    const extraDeg = 1800 + Math.floor(Math.random() * 360);
+    wheelRotation += extraDeg;
+    document.getElementById('luckyWheelDisc').style.transform = `rotate(${wheelRotation}deg)`;
+
+    setTimeout(() => {
+      isWheelSpinning = false;
+      document.getElementById('spinWheelBtn').disabled = false;
+      state.balance += prize.amount;
+      addHistory('WIN', `กงล้อนำโชค: ${prize.label}`, prize.amount);
+      playTone(880, 'sine', 0.4);
+      fireConfetti(70);
+      saveState();
+      showToast(`🎡 ยินดีด้วย! กงล้อหยุดที่ "${prize.label}" (+${formatMoney(prize.amount)})`, 'success');
+    }, 4100);
+  }
+
+  function claimCashback() {
+    if (state.cashbackPool < 1) {
+      showToast('ยอดเงินคืนเสียสะสมยังไม่ถึง ฿1.00', 'warn');
+      return;
+    }
+    const amt = Math.round(state.cashbackPool * 100) / 100;
+    state.cashbackPool = 0;
+    state.balance += amt;
+    addHistory('TXN', 'รับเงินคืนยอดเสีย VIP Cashback 10%', amt);
+    playTone(760, 'triangle', 0.3);
+    saveState();
+    showToast(`💸 รับเงินคืนยอดเสีย ${formatMoney(amt)} เข้ากระเป๋าแล้ว!`, 'success');
+  }
+
+  function toggleFavorite(event, gameId) {
+    event.stopPropagation();
+    const idx = state.favoriteGames.indexOf(gameId);
+    if (idx === -1) state.favoriteGames.push(gameId);
+    else state.favoriteGames.splice(idx, 1);
+    playTone(580, 'sine', 0.08);
+    saveState();
+  }
+
+  function toggleFavFilter() {
+    onlyFavorites = !onlyFavorites;
+    document.getElementById('favFilterBtn').classList.toggle('active', onlyFavorites);
+    renderGames();
+  }
+
+  // ================= CHARACTER ROSTER FUNCTIONS =================
+  function renderCharacters() {
+    const grid = document.getElementById('characterGrid');
+    if (!grid) return;
+
+    grid.innerHTML = CHARACTERS.map(c => {
+      const unlocked = state.unlockedHeroes.includes(c.id);
+      const isEquipped = state.activeHeroId === c.id;
+      const lvl = state.heroLevels[c.id] || 1;
+      const upgradeCost = lvl * 300;
+
+      return `
+        <div class="char-card ${isEquipped ? 'equipped' : ''}">
+          <span class="char-rarity rarity-${c.rarity}">${c.rarity}</span>
+          <div>
+            <div style="display:flex; align-items:center; gap:12px;">
+              <div class="char-art-box" style="background:${c.bgGradient};">${c.avatar}</div>
+              <div>
+                <div style="font-weight:800; font-size:1.05rem; color:var(--neon-gold);">${c.name}</div>
+                <div style="font-size:0.78rem; color:var(--text-muted);">${c.title}</div>
+                <div style="font-size:0.75rem; color:var(--neon-green); margin-top:2px;">
+                  ${unlocked ? `สถานะ: ปลดล็อกแล้ว (Lv.${lvl})` : `🔒 ปลดล็อกใช้เครดิต ${formatMoney(c.unlockCost)}`}
+                </div>
+              </div>
+            </div>
+            <div class="skill-tag">⚡ ${c.buffTitle}</div>
+          </div>
+
+          <div style="display:flex; gap:8px;">
+            ${unlocked ? `
+              <button class="btn ${isEquipped ? 'btn-gold' : 'btn-cyan'}" style="padding:9px; font-size:0.85rem;" onclick="equipHero('${c.id}')">
+                ${isEquipped ? '✅ กำลังใช้งาน' : '🎭 เลือกเป็นคู่หู'}
+              </button>
+              <button class="btn btn-outline" style="padding:9px; font-size:0.8rem; max-width:135px;" onclick="upgradeHero('${c.id}')">
+                ⬆️ อัปเลเวล (${formatMoney(upgradeCost)})
+              </button>
+            ` : `
+              <button class="btn btn-primary" style="padding:9px; font-size:0.85rem;" onclick="unlockHero('${c.id}')">
+                🔓 ปลดล็อกตัวละคร (${formatMoney(c.unlockCost)})
+              </button>
+            `}
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function unlockHero(id) {
+    const hero = CHARACTERS.find(c => c.id === id);
+    if (!hero || state.unlockedHeroes.includes(id)) return;
+    if (state.balance < hero.unlockCost) {
+      showToast(`เครดิตไม่พอปลดล็อก ${hero.name} (ต้องการ ${formatMoney(hero.unlockCost)})`, 'error');
+      return;
+    }
+    state.balance -= hero.unlockCost;
+    state.unlockedHeroes.push(id);
+    state.activeHeroId = id;
+    addHistory('GAME', `ปลดล็อกตัวละคร ${hero.name}`, -hero.unlockCost);
+    playTone(880, 'triangle', 0.3);
+    fireConfetti(50);
+    saveState();
+    showToast(`🎉 ปลดล็อกและเลือกใช้งาน "${hero.name}" แล้ว!`, 'success');
+  }
+
+  function equipHero(id) {
+    if (!state.unlockedHeroes.includes(id)) return;
+    state.activeHeroId = id;
+    const hero = getActiveHero();
+    document.getElementById('slotHeroSpeech').innerText = hero.quotes.idle;
+    playTone(620, 'sine', 0.15);
+    saveState();
+    showToast(`🎭 เปลี่ยนคู่หูเป็น ${hero.name} แล้ว`, 'info');
+  }
+
+  function upgradeHero(id) {
+    const hero = CHARACTERS.find(c => c.id === id);
+    const lvl = state.heroLevels[id] || 1;
+    const cost = lvl * 300;
+    if (state.balance < cost) {
+      showToast(`เครดิตไม่พออัปเกรด (ต้องการ ${formatMoney(cost)})`, 'error');
+      return;
+    }
+    state.balance -= cost;
+    state.heroLevels[id] = lvl + 1;
+    addHistory('GAME', `อัปเกรด ${hero.name} เป็น Lv.${lvl + 1}`, -cost);
+    playTone(760, 'triangle', 0.25);
+    saveState();
+    showToast(`⬆️ อัปเกรด ${hero.name} เป็น Lv.${lvl + 1} สำเร็จ! (+5% โบนัส)`, 'success');
+  }
+
+  // ================= LOBBY & 16 PROVIDERS =================
+  function initLobby() {
+    const pGrid = document.getElementById('providerGrid');
+    const pSelect = document.getElementById('providerFilter');
+    pGrid.innerHTML = '';
+    PROVIDERS.forEach(p => {
+      pGrid.innerHTML += `
+        <div class="provider-card" id="provCard_${p.id}" onclick="selectProvider('${p.id}')">
+          ${p.isNew ? '<span class="new-prov-tag">NEW</span>' : ''}
+          <div style="font-size:1.95rem; margin-bottom:4px;">${p.icon}</div>
+          <div style="font-weight:700; font-size:0.84rem; color:var(--neon-cyan);">${p.name}</div>
+          <div style="font-size:0.7rem; color:var(--text-muted); margin:3px 0;">${p.desc}</div>
+          <span class="provider-badge">20 เกมแตกง่าย</span>
+        </div>
+      `;
+      pSelect.innerHTML += `<option value="${p.id}">${p.name} (20 เกม)</option>`;
+    });
+    renderGames();
+  }
+
+  function selectProvider(pid) {
+    onlyFavorites = false;
+    document.getElementById('favFilterBtn').classList.remove('active');
+    document.getElementById('providerFilter').value = pid;
+    highlightProviderCard(pid);
+    renderGames();
+    document.getElementById('gameGrid').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function onProviderDropdownChange() {
+    const pid = document.getElementById('providerFilter').value;
+    highlightProviderCard(pid);
+    renderGames();
+  }
+
+  function highlightProviderCard(pid) {
+    document.querySelectorAll('.provider-card').forEach(card => card.classList.remove('selected-prov'));
+    if (pid !== 'ALL') {
+      const target = document.getElementById('provCard_' + pid);
+      if (target) target.classList.add('selected-prov');
+      const provObj = PROVIDERS.find(p => p.id === pid);
+      document.getElementById('gameListHeader').innerText = `🔥 เกมจากค่าย ${provObj ? provObj.name : pid}`;
+    } else {
+      document.getElementById('gameListHeader').innerText = `🔥 รายการเกมสล็อตทั้งหมด (ALL GAMES)`;
+    }
+  }
+
+  function renderGames() {
+    const q = document.getElementById('gameSearchInput').value.toLowerCase();
+    const pid = document.getElementById('providerFilter').value;
+    const filtered = ALL_GAMES.filter(g => {
+      if (onlyFavorites && !state.favoriteGames.includes(g.id)) return false;
+      return (pid === 'ALL' || g.providerId === pid) && g.name.toLowerCase().includes(q);
+    });
+
+    document.getElementById('gameCountBadge').innerText = `${filtered.length} เกมพร้อมเล่น`;
+    const grid = document.getElementById('gameGrid');
+    if (filtered.length === 0) {
+      grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:24px; color:var(--text-muted);">ไม่พบเกมที่ค้นหา (กดปุ่ม ⭐ บนการ์ดเกมเพื่อเพิ่มเกมโปรด)</div>`;
+      return;
+    }
+    grid.innerHTML = filtered.map(g => {
+      const isFav = state.favoriteGames.includes(g.id);
+      return `
+        <div class="game-card" onclick="enterGame('${g.id}')">
+          ${g.hot ? '<span class="hot-tag">HOT</span>' : ''}
+          <span class="rtp-tag">RTP ${g.rtp}</span>
+          <button class="fav-star" onclick="toggleFavorite(event, '${g.id}')" title="บันทึกเกมโปรด">${isFav ? '⭐' : '☆'}</button>
+          <div class="game-icon">${g.icon}</div>
+          <div style="font-size:0.84rem; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; padding-right:20px;">${g.name}</div>
+          <div style="font-size:0.7rem; color:var(--text-muted);">${g.providerName}</div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function enterGame(gameId) {
+    const found = ALL_GAMES.find(g => g.id === gameId);
+    if (found) state.currentGame = found;
+    saveState();
+    switchTab('slot');
+  }
+
+  // ================= SLOT ENGINE =================
+  function initReels() {
+    const container = document.getElementById('reelsContainer');
+    container.innerHTML = '';
+    for (let c = 0; c < 5; c++) {
+      let colHtml = `<div class="reel-col" id="reelCol_${c}">`;
+      for (let r = 0; r < 3; r++) {
+        const randSym = SYMBOLS[Math.floor(Math.random() * 6)];
+        colHtml += `<div class="symbol-cell" id="cell_${c}_${r}">${randSym}</div>`;
+      }
+      colHtml += `</div>`;
+      container.innerHTML += colHtml;
+    }
+  }
+
+  function changeBet(delta) {
+    if (isSpinning) return;
+    const steps = [1, 2, 5, 10, 20, 50, 100];
+    let idx = steps.indexOf(state.bet);
+    if (idx === -1) idx = 2;
+    idx = Math.max(0, Math.min(steps.length - 1, idx + delta));
+    state.bet = steps[idx];
+    playTone(500, 'sine', 0.05);
+    saveState();
+  }
+
+  function setMaxBet() {
+    if (isSpinning) return;
+    state.bet = 100;
+    playTone(700, 'triangle', 0.1);
+    saveState();
+  }
+
+  function toggleTurbo() {
+    turboMode = !turboMode;
+    const btn = document.getElementById('turboBtn');
+    btn.classList.toggle('active', turboMode);
+    btn.innerText = `⚡ เทอร์โบ: ${turboMode ? 'เปิด' : 'ปิด'}`;
+  }
+
+  function toggleAutoSpin(count) {
+    if (autoSpinRemaining > 0) {
+      autoSpinRemaining = 0;
+      document.getElementById('autoSpinLeft').innerText = 'ปิดใช้งาน';
+      return;
+    }
+    autoSpinRemaining = count;
+    document.getElementById('autoSpinLeft').innerText = `${autoSpinRemaining} รอบ`;
+    if (!isSpinning) spinSlot();
+  }
+
+  function buyFreeSpins() {
+    if (isSpinning) return;
+    const cost = state.bet * 50;
+    if (state.balance < cost) {
+      showToast(`ยอดเงินไม่พอซื้อฟรีสปิน (ต้องการ ${formatMoney(cost)})`, 'error');
+      return;
+    }
+    state.balance -= cost;
+    state.freeSpins += 10;
+    addHistory('GAME', `ซื้อฟีเจอร์ Free Spins (${state.currentGame.name})`, -cost);
+    playTone(880, 'triangle', 0.3);
+    fireConfetti(40);
+    saveState();
+    showToast('🎉 ซื้อโหมดหมุนฟรีสำเร็จ! ได้รับ Free Spins 10 รอบ', 'success');
+  }
+
+  function spinSlot() {
+    if (isSpinning) return;
+
+    const usingFreeSpin = state.freeSpins > 0;
+    if (!usingFreeSpin) {
+      if (state.balance < state.bet) {
+        autoSpinRemaining = 0;
+        document.getElementById('autoSpinLeft').innerText = 'ปิดใช้งาน';
+        showToast('เครดิตไม่เพียงพอ กรุณาสแกน QR และรอ Admin อนุมัติ', 'error');
+        return;
+      }
+      state.balance -= state.bet;
+      state.totalWagered += state.bet;
+    } else {
+      state.freeSpins -= 1;
+    }
+
+    state.spinsSinceTicket = (state.spinsSinceTicket || 0) + 1;
+    if (state.spinsSinceTicket >= 20) {
+      state.spinsSinceTicket = 0;
+      state.wheelTickets = (state.wheelTickets || 0) + 1;
+      showToast('🎟️ ยินดีด้วย! หมุนครบ 20 รอบ รับตั๋วกงล้อนำโชคฟรี 1 ใบ!', 'warn');
+    }
+
+    isSpinning = true;
+    state.skillCharge = Math.min(100, state.skillCharge + 20);
+    document.getElementById('spinBtn').disabled = true;
+    document.getElementById('spinMessage').innerText = usingFreeSpin ? '🌟 กำลังหมุนฟรี...' : '🎰 กำลังหมุนวงล้อ...';
+    document.getElementById('lastWinDisplay').innerText = '฿0.00';
+
+    document.querySelectorAll('.symbol-cell').forEach(c => {
+      c.classList.remove('win-cell');
+      c.classList.add('spinning');
+    });
+
+    playTone(260, 'sawtooth', 0.15);
+
+    const hero = getActiveHero();
+    const skillTriggered = state.skillCharge >= 100;
+    const wildRate = (hero.buffType === 'wild_boost' || hero.buffType === 'all_boost') ? 0.18 : 0.14;
+
+    const slotOutcome = spinWeightedSlot(state.bet, getHouseEdge());
+    const shouldWinSlot = slotOutcome.payout > 0;
+    const grid = [];
+    let scatterCount = 0;
+    for (let c = 0; c < 5; c++) {
+      grid[c] = [];
+      for (let r = 0; r < 3; r++) {
+        grid[c][r] = SYMBOLS[Math.floor(Math.random() * 6)];
+      }
+    }
+
+    for (let r = 0; r < 3; r++) {
+      if (grid[2][r] === grid[0][r] || grid[2][r] === grid[1][r]) {
+        grid[2][r] = SYMBOLS.slice(0, 6).find(x => x !== grid[0][r] && x !== grid[1][r]) || '🍒';
+      }
+    }
+
+    const forcedWinCells = [];
+    if (shouldWinSlot) {
+      const winRow = Math.floor(Math.random() * 3);
+      const winSym = slotOutcome.tier === 'JACKPOT' ? '7️⃣' : slotOutcome.tier === 'BIG' ? '💎' : slotOutcome.tier === 'MEDIUM' ? '👑' : '🔔';
+      for (let c = 0; c < slotOutcome.matchLen; c++) {
+        grid[c][winRow] = (c === 1 && Math.random() < wildRate) ? '🃏' : winSym;
+        forcedWinCells.push(`${c}_${winRow}`);
+      }
+    }
+
+    const baseDelay = turboMode ? 120 : 280;
+    const stepDelay = turboMode ? 45 : 110;
+
+    for (let c = 0; c < 5; c++) {
+      setTimeout(() => {
+        for (let r = 0; r < 3; r++) {
+          const cell = document.getElementById(`cell_${c}_${r}`);
+          cell.classList.remove('spinning');
+          cell.innerText = grid[c][r];
+        }
+        playTone(320 + c * 55, 'square', 0.05, 0.05);
+        if (c === 4) {
+          evaluateSpin(usingFreeSpin, grid, scatterCount, skillTriggered, slotOutcome, forcedWinCells);
+        }
+      }, baseDelay + c * stepDelay);
+    }
+  }
+
+  function evaluateSpin(isFreeSpin, grid, scatterCount, skillTriggered, slotOutcome, forcedWinCells) {
+    const hero = getActiveHero();
+    const hLvl = state.heroLevels[hero.id] || 1;
+    if (skillTriggered) state.skillCharge = 0;
+
+    let totalWin = slotOutcome ? slotOutcome.payout : 0;
+    const winCells = new Set(forcedWinCells || []);
+
+    if (isFreeSpin && totalWin > 0) {
+      totalWin *= (hero.buffType === 'fs_x3' ? 3 : 2);
+    }
+
+    let skillNote = '';
+    if (totalWin > 0) {
+      comboStreak++;
+      const levelMult = 1 + ((hLvl - 1) * 0.05);
+      totalWin *= levelMult;
+
+      if (comboStreak === 2) { totalWin *= 1.10; skillNote += ' 🔥Fever+10%'; }
+      else if (comboStreak === 3) { totalWin *= 1.25; skillNote += ' 🔥Fever+25%'; }
+      else if (comboStreak >= 4) { totalWin *= 1.50; skillNote += ' 🔥Fever+50%'; }
+
+      if (hero.buffType === 'win_mult') {
+        totalWin *= 1.15;
+        skillNote += ' (Valkyrie +15%)';
+      } else if (hero.buffType === 'all_boost') {
+        totalWin *= 1.25;
+        skillNote += ' (มังกร +25%)';
+      } else if (hero.buffType === 'lightning_mult' && (skillTriggered || Math.random() < 0.25)) {
+        totalWin *= 3;
+        skillNote += ' (⚡ Zeus x3!)';
+      }
+    } else {
+      comboStreak = 0;
+    }
+
+    if (hero.buffType === 'cash_drop' && (skillTriggered || Math.random() < 0.15)) {
+      const angpao = state.bet * 2;
+      totalWin += angpao;
+      skillNote += ` + อั่งเปา ${formatMoney(angpao)}!`;
+    }
+
+    totalWin = Math.round(totalWin * 100) / 100;
+
+    if (scatterCount >= 3) {
+      state.freeSpins += 10;
+      playTone(950, 'sine', 0.4);
+      fireConfetti(45);
+      showToast('🌟 SCATTER ครบ 3 ตัว! รับ Free Spins 10 รอบ!', 'warn');
+    }
+
+    if (totalWin > 0) {
+      state.balance += totalWin;
+      state.winCount++;
+      winCells.forEach(key => document.getElementById(`cell_${key}`).classList.add('win-cell'));
+      document.getElementById('spinMessage').innerText = `🎉 ชนะรางวัล!${skillNote}`;
+      document.getElementById('lastWinDisplay').innerText = '+' + formatMoney(totalWin);
+      document.getElementById('slotHeroSpeech').innerText = totalWin >= state.bet * 15 ? hero.quotes.big : hero.quotes.win;
+      addHistory('WIN', `${state.currentGame.name} (${hero.name})`, totalWin);
+      playTone(660, 'triangle', 0.25);
+
+      if (totalWin >= state.bet * 15) {
+        fireConfetti(85);
+        document.getElementById('megaWinHeroIcon').innerText = `${hero.avatar}💰🎉`;
+        document.getElementById('megaWinTitle').innerText = totalWin >= state.bet * 30 ? 'SUPER MEGA WIN!' : 'BIG WIN!';
+        document.getElementById('megaWinQuote').innerText = `${hero.name}: ${hero.quotes.big}`;
+        document.getElementById('megaWinAmount').innerText = formatMoney(totalWin);
+        openModal('megaWinModal');
+      }
+    } else {
+      state.lossCount++;
+      if (!isFreeSpin) {
+        state.cashbackPool = (state.cashbackPool || 0) + (state.bet * 0.10);
+      }
+      document.getElementById('spinMessage').innerText = skillTriggered ? `⚡ ${hero.name} ปล่อยสกิลแล้ว! หมุนต่อเลย!` : 'ลองหมุนอีกครั้ง (สะสมคืนยอดเสีย +10%)';
+      document.getElementById('slotHeroSpeech').innerText = hero.quotes.idle;
+    }
+
+    isSpinning = false;
+    document.getElementById('spinBtn').disabled = false;
+    saveState();
+
+    if (autoSpinRemaining > 0) {
+      autoSpinRemaining--;
+      document.getElementById('autoSpinLeft').innerText = autoSpinRemaining > 0 ? `${autoSpinRemaining} รอบ` : 'ปิดใช้งาน';
+      if (autoSpinRemaining > 0) {
+        setTimeout(() => spinSlot(), turboMode ? 280 : 700);
+      }
+    }
+  }
+
+  // ================= DEPOSIT (USER QR ONLY) & ADMIN APPROVAL SYSTEM =================
+  function setDepositAmount(amt, btnEl) {
+    const cleanAmt = Number(amt);
+    // บล็อกยอดที่ไม่ตรงกับปุ่มตัวเลือก QR ที่กำหนด
+    if (!ALLOWED_QR_AMOUNTS.includes(cleanAmt)) {
+      return showToast('⛔ ไม่อนุญาตให้กรอกยอดเอง กรุณากดเลือกปุ่มยอด QR ที่กำหนดเท่านั้น', 'error');
+    }
+    selectedQrAmount = cleanAmt;
+    document.getElementById('depositAmountInput').value = cleanAmt;
+    document.getElementById('qrAmountText').innerText = formatMoney(cleanAmt);
+
+    document.querySelectorAll('#userDepositPresetGrid .q-btn').forEach(b => b.classList.remove('active'));
+    if (btnEl) btnEl.classList.add('active');
+    playTone(560, 'sine', 0.08);
+  }
+
+  function processDeposit() {
+    // ตรวจสอบให้แน่ใจว่ายอดตรงกับปุ่มที่เลือกเท่านั้น ไม่สามารถแก้ไขจากหน้าเว็บได้
+    const amt = Number(selectedQrAmount);
+    if (!ALLOWED_QR_AMOUNTS.includes(amt)) {
+      return showToast('⛔ ระบบบล็อกการฝากยอดที่ไม่ได้เลือกจากปุ่ม QR', 'error');
+    }
+
+    const ref = 'REQ-' + new Date().toISOString().slice(0,10).replace(/-/g,'') + Math.floor(1000 + Math.random()*9000);
+    const nowTime = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+
+    if (!Array.isArray(state.pendingDeposits)) state.pendingDeposits = [];
+    state.pendingDeposits.unshift({
+      id: ref,
+      user: state.username,
+      userId: state.userId,
+      amount: amt,
+      time: nowTime,
+      status: 'PENDING'
+    });
+
+    saveState();
+    playTone(640, 'triangle', 0.2);
+    showToast(`📩 สร้างคำขอสแกน QR ยอด ${formatMoney(amt)} แล้ว (รออนุมัติจาก Admin)`, 'warn');
+  }
+
+  function renderPendingDepositsUI() {
+    const list = state.pendingDeposits || [];
+    const userBox = document.getElementById('userPendingDepositBox');
+    const userListEl = document.getElementById('userPendingDepositList');
+
+    if (userBox && userListEl) {
+      if (list.length === 0) {
+        userBox.classList.add('hidden');
+      } else {
+        userBox.classList.remove('hidden');
+        userListEl.innerHTML = list.map(req => `
+          <div style="background:#090617; border:1px solid #2b2359; border-radius:10px; padding:8px 12px; margin-bottom:6px; display:flex; justify-content:space-between; align-items:center; font-size:0.8rem;">
+            <div>
+              <strong>${req.id}</strong> • เวลา ${req.time} น.<br>
+              <span class="text-gold">ยอดสแกน QR: ${formatMoney(req.amount)}</span>
+            </div>
+            <span class="badge-sim" style="color:var(--neon-gold);">⏳ รอ Admin อนุมัติ</span>
+          </div>
+        `).join('');
+      }
+    }
+
+    // Update Admin Modal if open
+    const adminUserEl = document.getElementById('adminTargetUser');
+    const adminBalEl = document.getElementById('adminTargetBalance');
+    const adminCountEl = document.getElementById('adminPendingCount');
+    const adminContainer = document.getElementById('adminPendingContainer');
+
+    if (adminUserEl) adminUserEl.innerText = `${state.username} (${state.userId})`;
+    if (adminBalEl) adminBalEl.innerText = formatMoney(state.balance);
+    if (adminCountEl) adminCountEl.innerText = list.length;
+
+    if (adminContainer) {
+      if (list.length === 0) {
+        adminContainer.innerHTML = `<div style="text-align:center; padding:14px; background:#090617; border-radius:10px; font-size:0.8rem; color:var(--text-muted);">ไม่มีรายการแจ้งโอน QR ที่รออนุมัติ</div>`;
+      } else {
+        adminContainer.innerHTML = list.map(req => `
+          <div class="admin-pending-item">
+            <div style="font-size:0.82rem;">
+              <div style="font-weight:700; color:var(--neon-cyan);">${req.id} (${req.user})</div>
+              <div style="color:var(--text-muted); font-size:0.74rem;">เวลาแจ้งโอน: ${req.time} น.</div>
+              <div style="font-weight:800; color:var(--neon-gold); font-size:0.95rem;">ยอดเงิน: ${formatMoney(req.amount)}</div>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button class="feat-btn" style="background:var(--neon-green); color:#021f10; border:none; padding:7px 10px;" onclick="adminApproveRequest('${req.id}')">✅ อนุมัติ</button>
+              <button class="feat-btn" style="background:var(--neon-red); color:#fff; border:none; padding:7px 10px;" onclick="adminRejectRequest('${req.id}')">❌ ปฏิเสธ</button>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+  }
+
+  // ================= ADMIN PANEL CONTROLS =================
+  function openAdminGate() {
+    document.getElementById('adminPinInput').value = '';
+    openModal('adminAuthModal');
+  }
+
+  function verifyAdminLogin() {
+    const pin = document.getElementById('adminPinInput').value.trim();
+    if (pin !== ADMIN_PASSCODE && pin !== '1234') {
+      return showToast('⛔ รหัสผ่าน Admin ไม่ถูกต้อง (ลองใช้ admin777)', 'error');
+    }
+    closeModal('adminAuthModal');
+    renderPendingDepositsUI();
+    openModal('adminPanelModal');
+    playTone(740, 'triangle', 0.2);
+  }
+
+  function adminApproveRequest(reqId) {
+    const idx = (state.pendingDeposits || []).findIndex(r => r.id === reqId);
+    if (idx === -1) return;
+    const req = state.pendingDeposits[idx];
+    state.pendingDeposits.splice(idx, 1);
+
+    state.balance += req.amount;
+    state.totalDeposit += req.amount;
+    addHistory('TXN', `Admin อนุมัติฝาก QR (${req.id})`, req.amount);
+    saveState();
+    playTone(840, 'triangle', 0.25);
+    showToast(`✅ Admin อนุมัติยอด ${formatMoney(req.amount)} เข้าบัญชีแล้ว!`, 'success');
+    showSlip('Admin อนุมัติรายการฝากเงินสำเร็จ', req.amount, req.id, 'อนุมัติโดย Admin (THAI QR)');
+  }
+
+  function adminRejectRequest(reqId) {
+    const idx = (state.pendingDeposits || []).findIndex(r => r.id === reqId);
+    if (idx === -1) return;
+    const req = state.pendingDeposits[idx];
+    state.pendingDeposits.splice(idx, 1);
+    addHistory('TXN', `Admin ปฏิเสธรายการ QR (${req.id})`, 0);
+    saveState();
+    playTone(220, 'sawtooth', 0.2);
+    showToast(`❌ ปฏิเสธรายการ ${req.id} เรียบร้อยแล้ว`, 'warn');
+  }
+
+  function adminExecuteTransaction(type) {
+    const amt = Number(document.getElementById('adminDirectAmount').value);
+    const note = document.getElementById('adminDirectNote').value.trim();
+    if (!amt || amt <= 0) {
+      return showToast('กรุณาระบุจำนวนเงินที่ถูกต้อง', 'error');
+    }
+
+    if (type === 'DEPOSIT') {
+      state.balance += amt;
+      state.totalDeposit += amt;
+      const ref = 'ADM-DEP-' + Math.floor(100000 + Math.random() * 900000);
+      addHistory('TXN', `Admin ฝากเงินเข้าบัญชี${note ? ' (' + note + ')' : ''}`, amt);
+      document.getElementById('adminDirectAmount').value = '';
+      document.getElementById('adminDirectNote').value = '';
+      saveState();
+      playTone(820, 'triangle', 0.25);
+      showToast(`✅ Admin ฝากเงิน ${formatMoney(amt)} สำเร็จ!`, 'success');
+      showSlip('Admin ทำรายการฝากเงินสำเร็จ', amt, ref, 'ดำเนินการโดย Admin');
+    } else if (type === 'WITHDRAW') {
+      if (amt > state.balance) {
+        return showToast('ยอดเงินคงเหลือของ User ไม่พอสำหรับการถอน', 'error');
+      }
+      state.balance -= amt;
+      state.totalWithdraw += amt;
+      const ref = 'ADM-WD-' + Math.floor(100000 + Math.random() * 900000);
+      addHistory('TXN', `Admin ถอนเงินออกจากบัญชี${note ? ' (' + note + ')' : ''}`, -amt);
+      document.getElementById('adminDirectAmount').value = '';
+      document.getElementById('adminDirectNote').value = '';
+      saveState();
+      playTone(580, 'triangle', 0.25);
+      showToast(`✅ Admin ถอนเงิน ${formatMoney(amt)} สำเร็จ!`, 'success');
+      showSlip('Admin ทำรายการถอนเงินสำเร็จ', amt, ref, 'ดำเนินการโดย Admin');
+    }
+  }
+
+  function fillMaxWithdraw() {
+    document.getElementById('withdrawAmountInput').value = Math.floor(state.balance);
+  }
+
+  function processWithdraw() {
+    const amt = Number(document.getElementById('withdrawAmountInput').value);
+    const bank = document.getElementById('withdrawBank').value;
+    const accName = document.getElementById('withdrawAccName').value.trim();
+    const accNo = document.getElementById('withdrawAccNo').value.trim();
+
+    if (!accName || !accNo) return showToast('กรุณากรอกข้อมูลบัญชีรับเงินให้ครบถ้วน', 'error');
+    if (!amt || amt < 100) return showToast('ยอดถอนขั้นต่ำ 100 บาท', 'error');
+    if (amt > state.balance) return showToast('ยอดเงินคงเหลือไม่เพียงพอสำหรับการถอน', 'error');
+
+    state.balance -= amt;
+    state.totalWithdraw += amt;
+    const ref = 'WD-' + new Date().toISOString().slice(0,10).replace(/-/g,'') + Math.floor(1000 + Math.random()*9000);
+    addHistory('TXN', `ถอนเงินเข้า ${bank}`, -amt);
+    saveState();
+    playTone(580, 'sine', 0.25);
+
+    showSlip('ทำรายการถอนเงินสำเร็จ', amt, ref, `${bank} (${accNo})`);
+  }
+
+  function showSlip(title, amount, ref, channel) {
+    const now = new Date();
+    const timeStr = now.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) + ' น.';
+    document.getElementById('slipTitle').innerText = title;
+    document.getElementById('slipDate').innerText = `11 ธ.ค. 2569 • ${timeStr}`;
+    document.getElementById('slipAmount').innerText = formatMoney(amount);
+    document.getElementById('slipRef').innerText = ref;
+    document.getElementById('slipUser').innerText = state.username;
+    document.getElementById('slipChannel').innerText = channel;
+    document.getElementById('slipNewBal').innerText = formatMoney(state.balance);
+    openModal('slipModal');
+  }
+
+  // ================= PROMOS & MISSIONS (ADMIN ONLY CREDIT) =================
+  function claimDailyBonus() {
+    showToast('⛔ ระบบปิดการรับเครดิตฟรีอัตโนมัติฝั่ง User กรุณาติดต่อ Admin เพื่ออนุมัติโบนัส', 'warn');
+  }
+
+  function redeemPromoCode() {
+    showToast('⛔ ระบบปิดการเติมเครดิตจากโค้ดฝั่ง User กรุณาแจ้ง Admin เพื่อเติมเครดิต', 'warn');
+  }
+
+  function renderMissions() {
+    const totalSpins = state.winCount + state.lossCount;
+    const missions = [
+      { title: 'เล่นเกมครบ 10 รอบ', current: Math.min(totalSpins, 10), target: 10, reward: 50, key: 'M10' },
+      { title: 'มียอดเดิมพันสะสมครบ ฿500', current: Math.min(state.totalWagered, 500), target: 500, reward: 150, key: 'M500' }
+    ];
+    document.getElementById('missionList').innerHTML = missions.map(m => {
+      return `
+        <div style="background:var(--bg-panel); padding:10px 12px; border-radius:10px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <div style="font-size:0.85rem; font-weight:600;">${m.title} (${m.current}/${m.target})</div>
+            <div style="font-size:0.75rem; color:var(--neon-gold);">รางวัล: +฿${m.reward} (ติดต่อ Admin)</div>
+          </div>
+          <button class="feat-btn" onclick="claimMission()">แจ้ง Admin</button>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function claimMission() {
+    showToast('📩 กรุณาแคปหน้าจอภารกิจแจ้ง Admin เพื่ออนุมัติเครดิต', 'info');
+  }
+
+  // ================= HISTORY & UTILS =================
+  function addHistory(type, desc, amount) {
+    const now = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    state.history.unshift({ time: now, type, desc, amount });
+    if (state.history.length > 50) state.history.pop();
+  }
+
+  function filterHistory(type, btn) {
+    historyFilter = type;
+    btn.parentElement.querySelectorAll('.feat-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderHistory();
+  }
+
+  function renderHistory() {
+    const tbody = document.getElementById('historyTableBody');
+    const list = state.history.filter(h => historyFilter === 'ALL' || h.type === historyFilter);
+    if (list.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--text-muted);">ยังไม่มีรายการบันทึก</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = list.map(h => `
+      <tr>
+        <td style="color:var(--text-muted);">${h.time}</td>
+        <td><span class="badge-sim">${h.type}</span></td>
+        <td>${h.desc}</td>
+        <td class="${h.amount >= 0 ? 'text-green' : 'text-red'}" style="font-weight:700;">
+          ${h.amount >= 0 ? '+' : ''}${formatMoney(h.amount)}
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  function resetAllData() {
+    safeRemoveStorage('royalNeonState_v8');
+    safeRemoveStorage('royalNeonState_v7');
+    autoSpinRemaining = 0;
+    comboStreak = 0;
+    state = defaultState();
+    state.loggedIn = true;
+    closeModal('resetModal');
+    saveState();
+    showToast('🗑️ รีเซ็ตข้อมูลจำลองทั้งหมดเรียบร้อยแล้ว', 'info');
+  }
+
+  function openModal(id) { document.getElementById(id).classList.add('show'); }
+  function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+
+  function copyText(text, msg) {
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(text).then(() => showToast(msg + ': ' + text, 'success')).catch(() => fallbackCopy(text, msg));
+    } else {
+      fallbackCopy(text, msg);
+    }
+  }
+  function fallbackCopy(text, msg) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); showToast(msg + ': ' + text, 'success'); } catch (e) {}
+    ta.remove();
+  }
+
+  // Live Jackpot & Winner Feed Ticker
+  const FAKE_WINNERS = [
+    '🎉 สมาชิก NeonKing99 ชนะรางวัล ฿4,500.00 จากเกม Mahjong Ways 2 (PG SOFT)',
+    '🚀 สมาชิก RocketPro99 ถอนเงินจาก NEON CRASH ที่ตัวคูณ 14.80x!',
+    '💣 สมาชิก MineMaster เปิดเพชร 12 เม็ดใน NEON MINES รับ ฿3,200.00!',
+    '🔥 สมาชิก LuckyBoy88 แตกหนัก ฿12,800.00 จากเกม Wanted Dead or a Wild (HACKSAW)',
+    '⚡ สมาชิก ZeusTH777 รับโบนัส ฿6,250.00 จากเกม Gates of Olympus (PRAGMATIC)'
+  ];
+  let winnerIdx = 0;
+
+  setInterval(() => {
+    jackpotAmount += (Math.random() * 3.5);
+    const el = document.getElementById('jackpotDisplay');
+    if (el) el.innerText = formatMoney(jackpotAmount);
+  }, 1800);
+
+  setInterval(() => {
+    winnerIdx = (winnerIdx + 1) % FAKE_WINNERS.length;
+    const feed = document.getElementById('liveWinnerFeed');
+    if (feed) feed.innerText = FAKE_WINNERS[winnerIdx];
+  }, 4200);
+
+  window.addEventListener('resize', () => {
+    if (!document.getElementById('tab-arcade').classList.contains('hidden')) {
+      initCrashCanvas();
+    }
+  });
+
+  // Boot
+  initLobby();
+  initReels();
+  updateUI();
+</script>
+</body>
+</html>
